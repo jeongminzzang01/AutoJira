@@ -40,6 +40,13 @@ body.in-shell{grid-template-columns:1fr!important}
 body.in-shell .main-content{grid-column:1!important}
 body.in-shell .top-header,
 body.in-shell .header{grid-column:1!important}
+/* PM AGENT 셸 안: 셸 헤더가 이미 화면 이름을 띄우니 도구 머리말(Jira 티켓 자동 생성기)과 겹치는 화면 제목은 숨기고
+   날짜 · D-day 배지만 내용 맨 위 오른쪽에 작게 둔다 — 제목이 세 줄이었다 (2026-12-10 김정민님) */
+body.in-shell .main-content{position:relative}
+body.in-shell .header{position:absolute;top:3px;right:28px;width:auto;padding:0;margin:0;background:none;border:none;z-index:5}
+body.in-shell .header h1{display:none}
+body.in-shell .header .today-dday{padding:2px 9px;font-size:11px}
+body.in-shell #modalJiraCreate.side-panel-mode .modal-header,body.in-shell #modalMaint.side-panel-mode .modal-header,body.in-shell #modalVersion.side-panel-mode .modal-header,body.in-shell #modalBulkFieldEdit.side-panel-mode .modal-header{display:none}
 
 /* Dark mode */
 [data-theme="dark"]{
@@ -196,7 +203,7 @@ input.reporter-finding::placeholder{color:#6366f1;opacity:1;animation:reporterFi
 .modal-body .section-desc{font-size:13px}
 .form-group input,.form-group select,.form-group textarea{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:var(--bg3);color:var(--text);transition:border-color .2s;font-family:inherit;height:36px}
 .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary)}
-.form-group input[readonly]{background:var(--bg3);color:var(--text3);border:1px dashed var(--border);cursor:not-allowed;opacity:0.8}
+.form-group input[readonly]{background:var(--bg3);color:var(--text);border:1px dashed var(--border);cursor:not-allowed}
 .form-group textarea{height:auto}
 /* 일괄 필드 수정: .form-group 밖의 입력칸도 동일한 입력 디자인 적용 */
 #modalBulkFieldEdit .form-card input:not([type="checkbox"]):not([type="hidden"]),
@@ -310,7 +317,7 @@ input.reporter-finding::placeholder{color:#6366f1;opacity:1;animation:reporterFi
 .confirm-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:2000;justify-content:center;align-items:center}
 .confirm-overlay.active{display:flex}
 .confirm-box{background:var(--bg2);border-radius:12px;padding:24px;width:360px;box-shadow:0 10px 40px rgba(0,0,0,.16),0 4px 16px rgba(0,0,0,.08);text-align:center;border:1px solid var(--border)}
-.confirm-box p{font-size:15px;margin-bottom:20px;line-height:1.6;color:var(--text);white-space:pre-line;text-align:left}
+.confirm-box p{font-size:15px;margin-bottom:20px;line-height:1.6;color:var(--text);white-space:pre-line;text-align:left;max-height:60vh;overflow-y:auto}
 .confirm-box .confirm-actions{display:flex;gap:8px;justify-content:center}
 
 /* Tab */
@@ -407,6 +414,44 @@ input.reporter-finding::placeholder{color:#6366f1;opacity:1;animation:reporterFi
 .wt-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:0 4px;flex-shrink:0}
 .wt-del:hover{color:var(--danger,#dc2626)}
 .wt-add{background:none;border:none;color:var(--primary);cursor:pointer;font-size:13px;padding:6px 10px}
+.set-info{margin-top:10px;font-size:12px;color:var(--text2);line-height:1.7}
+.set-info .si-row{display:flex;gap:6px;align-items:baseline}
+.set-info .si-name{font-weight:600;color:var(--text);min-width:150px;flex-shrink:0}
+.set-preview{max-height:320px;overflow-y:auto;font-size:12px;line-height:1.8;color:var(--text)}
+.set-preview .sp-task{font-weight:600}
+.set-preview .sp-sub{padding-left:18px;color:var(--text2)}
+.set-preview .sp-empty{color:var(--text3);padding:12px 0;text-align:center}
+.pe-sub-row{display:grid;grid-template-columns:24px 1.4fr 1fr 1fr 1.2fr 1.6fr 1fr 24px;gap:6px;align-items:start;padding:4px 0}
+.pe-sub-row input[type=text]{width:100%;box-sizing:border-box;font-size:12px;padding:5px 7px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text)}
+.pe-sub-cols{font-size:11px;color:var(--text3);font-weight:600}
+.pe-note{font-size:11px;color:var(--text3);font-style:italic}
+.pe-link{font-size:11px;color:var(--primary)}
+.sp-tags{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:3px;align-items:center}
+.sp-tag{font-size:11px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1px 6px;display:inline-flex;gap:4px;align-items:center}
+.sp-tag b{cursor:pointer;color:var(--text3);font-weight:400}
+.set-rows{display:flex;flex-direction:column;gap:4px}
+.set-row{display:grid;grid-template-columns:20px 90px minmax(160px,1fr) 1.6fr 24px;gap:8px;align-items:center}
+.set-row input[type=text]{width:100%;box-sizing:border-box;font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text)}
+.set-row select{font-size:12px;padding:4px 6px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text)}
+.set-row input[type=checkbox]{width:15px;height:15px;accent-color:var(--primary)}
+.set-row .set-row-title{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-row.off .set-row-title{opacity:.5}
+.set-row.bad select{border-color:#dc2626;color:#dc2626}
+.jre{padding:10px 12px 12px 34px;background:var(--bg2);border-top:1px solid var(--border)}
+.jre-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:12px}
+.jre-row{display:grid;grid-template-columns:64px 1fr 22px;gap:6px;align-items:start}
+.jre-row.jre-wide{grid-column:1 / -1;grid-template-columns:64px 1fr}
+.jre-lbl{font-weight:600;color:var(--text3);padding-top:5px}
+.jre-val{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:28px;padding:2px 4px;border:1px solid var(--border);border-radius:4px;background:var(--bg)}
+.jre-tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1px 7px}
+.jre-tag b{cursor:pointer;color:var(--text3);font-weight:400}
+.jre-tag b:hover{color:#dc2626}
+.jre-empty{font-size:12px;color:var(--text3);font-style:italic;padding:0 2px}
+.jre-in{flex:1;min-width:90px;border:none;outline:none;background:transparent;font-size:12px;padding:3px 2px;color:var(--text)}
+.jre-undo{background:none;border:none;cursor:pointer;color:var(--primary);font-size:14px;padding:4px 0}
+.jre-desc{width:100%;box-sizing:border-box;min-height:44px;resize:vertical;font-size:12px;padding:6px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text)}
+.sm-locked input,.sm-locked textarea,.sm-locked select{background:var(--bg3)!important;cursor:not-allowed}
+.sm-lock-note{font-size:12px;color:var(--text2);background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;margin-bottom:8px}
 .ac-box{position:fixed;background:var(--bg2);border:1px solid var(--border);border-radius:6px;max-height:180px;overflow-y:auto;z-index:1100;box-shadow:0 8px 24px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.08);min-width:200px}
 .ac-item{padding:8px 12px;font-size:13px;color:var(--text);cursor:pointer;border-bottom:1px solid var(--border)}
 .ac-item:hover{background:var(--tag-bg)}
@@ -521,6 +566,41 @@ input.reporter-finding::placeholder{color:#6366f1;opacity:1;animation:reporterFi
 .preset-card .pc-btn-del{color:#dc2626}
 .preset-card .pc-btn-del:hover{background:rgba(220,38,38,.08);border-color:#dc2626}
 .preset-card-empty{padding:20px;text-align:center;color:var(--text3);font-size:12px;border:1px dashed var(--border);border-radius:8px}
+/* 프리셋 목록: 찾기·종류 칩 + 분류별 묶음 + 실제 값이 보이는 카드 */
+.pl-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pl-toolbar input[type=search]{flex:1 1 220px;min-width:160px;padding:6px 10px;font-size:12px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--text)}
+.pl-chips{display:flex;gap:4px;flex-wrap:wrap}
+.pl-chip{padding:4px 10px;font-size:12px;border:1px solid var(--border);border-radius:999px;background:var(--bg2);color:var(--text2);cursor:pointer}
+.pl-chip:hover{border-color:var(--primary)}
+.pl-chip.on{background:var(--tag-bg);border-color:var(--primary);color:var(--text);font-weight:600}
+.pl-chip .n{margin-left:4px;color:var(--text3);font-weight:400}
+.pl-group{display:flex;flex-direction:column;gap:6px}
+.pl-group+.pl-group{margin-top:6px}
+.pl-group-head{display:flex;align-items:center;gap:6px;width:100%;padding:6px 4px;border:none;background:none;color:var(--text);font-size:13px;font-weight:600;cursor:pointer;text-align:left;border-bottom:1px solid var(--border)}
+.pl-group-head:hover{color:var(--primary)}
+.pl-group-head .chev{display:inline-block;width:12px;color:var(--text3);transition:transform .15s}
+.pl-group.collapsed .pl-group-head .chev{transform:rotate(-90deg)}
+.pl-group.collapsed .pl-group-body{display:none}
+.pl-group-head .n{font-weight:400;font-size:11px;color:var(--text3)}
+.pl-group-body{display:flex;flex-direction:column;gap:6px;padding-left:8px}
+.preset-card.pc2{align-items:flex-start}
+.preset-card .pc-line1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.preset-card .pc-line1 .pc-name{margin:0}
+.preset-card .pc-upd{font-size:11px;color:var(--text3);margin-left:auto;white-space:nowrap}
+.preset-card .pc-set{background:var(--tag-bg);color:var(--primary)}
+.preset-card .pc-line{font-size:12px;color:var(--text2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preset-card .pc-line b{font-weight:500;color:var(--text)}
+.preset-card .pc-line .k{color:var(--text3)}
+.preset-card .pc-line .sep{color:var(--text3);margin:0 4px}
+.preset-card .pc-warns{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.preset-card .pc-warn{font-size:10.5px;padding:1px 6px;border-radius:3px;background:rgba(217,119,6,.12);color:#b45309;border:1px solid rgba(217,119,6,.25)}
+[data-theme="dark"] .preset-card .pc-warn{background:rgba(251,191,36,.12);color:#fbbf24;border-color:rgba(251,191,36,.25)}
+.preset-card .pc-more{position:relative}
+.preset-card .pc-more>summary{list-style:none;padding:4px 8px}
+.preset-card .pc-more>summary::-webkit-details-marker{display:none}
+.preset-card .pc-menu{position:absolute;right:0;top:calc(100% + 2px);z-index:20;min-width:90px;padding:4px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;box-shadow:var(--modal-shadow)}
+.preset-card .pc-menu button{display:block;width:100%;text-align:left;padding:5px 10px;font-size:12px;border:none;background:none;color:var(--danger);cursor:pointer;border-radius:4px}
+.preset-card .pc-menu button:hover{background:var(--hover)}
 /* === Best-of-both 디자인 통일 === */
 /* 검색 인풋: placeholder에 "검색" 포함된 input 자동으로 돋보기 아이콘 prefix */
 input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
@@ -600,9 +680,14 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
     <div class="settings-section" id="sectionPreset" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
             <h4 class="section-title" onclick="toggleSection('sectionPreset')" style="margin:0;font-size:14px;color:var(--text);display:flex;align-items:center;gap:6px"><span class="section-chevron">▾</span> 프리셋 관리 <span id="presetListCount" style="font-size:11px;color:var(--text3);font-weight:400"></span></h4>
-            <button class="btn btn-sm btn-primary" onclick="event.stopPropagation();openPresetEditor()" style="padding:5px 12px;font-size:12px">+ 새 프리셋</button>
         </div>
         <div class="section-body">
+            <!-- 찾기 · 종류 칩 · 새 프리셋 — 칩 숫자는 renderPresetList 가 채운다 -->
+            <div class="pl-toolbar" id="presetToolbar">
+                <input type="search" id="presetSearch" placeholder="이름 · 분류 · 하위 · 사람 · 레이블 찾기" oninput="presetListFilter.q=this.value;renderPresetList()">
+                <div class="pl-chips" id="presetKindChips"></div>
+                <button class="btn btn-sm btn-primary" onclick="event.stopPropagation();openPresetEditor()" style="padding:5px 12px;font-size:12px;margin-left:auto">+ 새 프리셋</button>
+            </div>
             <div id="presetList" class="preset-card-list"></div>
         </div>
     </div>
@@ -612,7 +697,15 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
 <div class="modal-overlay" id="modalPresetEdit"><div class="modal" style="width:600px;max-height:90vh">
     <div class="modal-header" style="padding:16px 24px"><h2 style="font-size:18px" id="presetEditTitle">프리셋 추가</h2><button class="modal-close" onclick="closePresetEditor()">&times;</button></div>
     <div class="modal-body" style="padding:20px 24px;overflow-y:auto">
-        <div class="form-group"><label>프리셋 이름 <span class="lbl-req">*</span></label><input type="text" id="presetName" placeholder="예: 아트-모델링, 콘텐츠-이벤트..."></div>
+        <div style="display:flex;gap:12px">
+            <div class="form-group" style="flex:1"><label>프리셋 이름 <span class="lbl-req">*</span></label><input type="text" id="presetName" placeholder="예: 아트-모델링, 콘텐츠-이벤트..."></div>
+            <div class="form-group" style="flex:0 0 180px"><label>분류 <span style="font-weight:400;color:var(--text3);font-size:11px">비우면 이름 앞부분</span></label><input type="text" id="presetCategory" list="presetCategoryList" placeholder="예: 신규 클래스"><datalist id="presetCategoryList"></datalist></div>
+        </div>
+        <div style="display:flex;gap:12px">
+            <div class="form-group" style="flex:0 0 260px"><label>만드는 방식</label><select id="presetKind" onchange="onPresetKindChange()"><option value="">일반 — 하위를 줄로 펼침</option><option value="set">세트 — 항목마다 상위 + 하위 묶음</option></select></div>
+            <div class="form-group" id="presetSetTitleGroup" style="flex:1;display:none"><label>세트 제목 틀 <span style="font-weight:400;color:var(--text3);font-size:11px">{마일스톤} · {콘텐츠} · {이름} · {종류}</span></label><input type="text" id="presetSetTitle" placeholder="[{마일스톤}] 신규 {콘텐츠} 몬스터 - {이름} ({종류})"></div>
+        </div>
+        <div class="form-group" id="presetSetItemsGroup" style="display:none"><label>세트 기본 항목 · 종류 <span style="font-weight:400;color:var(--text3);font-size:11px">(한 줄에 하나 — 만들 때 바꿀 수 있음. 항목 끝의 이 말을 {종류} 로 읽음)</span></label><textarea id="presetSetItems" rows="3" placeholder="근거리&#10;원거리&#10;마법" style="width:100%;font-family:inherit"></textarea></div>
         <div style="display:flex;gap:12px">
             <div class="form-group" style="flex:1"><label>이슈유형 <span class="lbl-req">*</span></label><select id="presetIssueType" onchange="onPresetTypeChange()"><option value="">선택...</option><option value="Epic">Epic</option><option value="Task">Task</option><option value="Sub-task">Sub-task</option></select></div>
         </div>
@@ -630,7 +723,7 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
         </div>
         <div id="presetSubtaskSection" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                <label style="margin:0;font-weight:600;font-size:13px">하위 태스크</label>
+                <label style="margin:0;font-weight:600;font-size:13px">하위 태스크 <span style="font-weight:400;color:var(--text3);font-size:11px">칸을 비우면 위(상위) 값을 따릅니다 · <b>-</b> 는 '없음'</span></label>
                 <button class="btn btn-sm btn-secondary" onclick="addPresetSubtask()" style="padding:2px 10px;font-size:11px">+ 추가</button>
             </div>
             <div id="presetSubtaskList"></div>
@@ -945,12 +1038,37 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
                     <div class="form-group" style="margin-bottom:0"><label>상위 티켓 <span style="font-weight:400;color:var(--text3);font-size:11px">(Sub-task 항목에 공통 적용)</span></label><input type="text" id="jcNewParent" placeholder="상위 티켓 검색... (키를 그대로 적어도 됩니다 — PM-37324 또는 37324)"><input type="hidden" id="jcNewParentKey"><div id="jcNewParentHint" style="margin-top:5px;font-size:11px;color:var(--text3)"></div></div>
                 </div>
             </div>
+            <!-- 세트: [프리셋 불러오기] 에서 세트 프리셋을 고르면 보인다 — 항목마다 상위 + 프리셋의 하위 (2026-12-02) -->
+            <div class="form-card" id="jcSetCard" style="display:none">
+                <div class="form-card-title" style="display:flex;justify-content:space-between;align-items:center"><span>세트 · <span id="setPresetLabel"></span></span><a href="#" onclick="exitJcSetMode();return false" style="font-size:12px;font-weight:400;color:var(--text3)">세트 해제 — 일반 신규 생성으로</a></div>
+                <div id="setPresetInfo" class="set-info" style="margin-top:0;margin-bottom:10px"></div>
+                <div style="display:flex;gap:8px">
+                    <div class="form-group" id="setContentGroup" style="flex:1"><label>콘텐츠 <span class="lbl-req">*</span></label><input type="text" id="setContent" placeholder="예: 8필드, 격전지" autocomplete="off" oninput="renderSetPreview()" style="width:100%"></div>
+                    <div class="form-group" style="flex:1"><label>상위 에픽 (키 또는 번호)</label><input type="text" id="setEpic" placeholder="예: PM-37698 또는 37698" autocomplete="off" style="width:100%"></div>
+                </div>
+                <div class="form-group"><label>세트 제목 틀 <span style="font-weight:400;color:var(--text3);font-size:11px">{마일스톤} = 수정버전의 M## · {콘텐츠} · {이름} · {종류} (이름이 없으면 " - {이름}" 은 빠짐) · 하위는 "제목 - 하위 이름"</span></label><input type="text" id="setTitleTpl" oninput="renderSetPreview()" style="width:100%"></div>
+                <div class="form-group"><label>항목 <span style="font-weight:400;color:var(--text3);font-size:11px">(종류마다 한 줄 — 이름이 정해졌으면 이름 칸에, 아직이면 비워 두세요 · 체크를 풀면 이번에는 만들지 않음)</span></label>
+                    <div id="setRowsBox" class="set-rows"></div>
+                    <div style="display:flex;gap:6px;margin-top:6px">
+                        <button class="btn btn-sm btn-secondary" onclick="setAddGroup()">+ 한 묶음 더</button>
+                        <button class="btn btn-sm btn-secondary" onclick="setTogglePaste()">이름 목록 붙여넣기</button>
+                    </div>
+                    <div id="setPasteBox" style="display:none;margin-top:6px">
+                        <textarea id="setPasteText" rows="6" placeholder="한 줄에 이름 하나 — 예: Oasis_BloomBeast_Melee (근거리) · Gold_Golem_Ranged · Persian_Oracle_Wizard 마법" style="width:100%;font-family:inherit"></textarea>
+                        <div style="display:flex;gap:6px;margin-top:4px;align-items:center"><button class="btn btn-sm btn-primary" onclick="setApplyPaste()">넣기</button><button class="btn btn-sm btn-secondary" onclick="setTogglePaste(false)">닫기</button><span style="font-size:11px;color:var(--text3)">종류는 (근거리) 같은 글자나 이름의 _Melee · _Ranged · _Wizard 로 알아냅니다. 같은 종류의 빈 줄부터 채우고 모자라면 줄을 더합니다.</span></div>
+                    </div>
+                </div>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);cursor:pointer"><input type="checkbox" id="setFixSpace" checked onchange="renderSetRows()" style="accent-color:var(--primary)"> 괄호 앞 띄어쓰기 맞추기 (예: Wizard(마법) → Wizard (마법))</label>
+                <div class="form-card-title" style="margin-top:12px">미리보기 <span id="setCount" style="color:var(--text3);font-weight:400;font-size:12px"></span></div>
+                <div id="setPreview" class="set-preview"></div>
+                <div id="setProgress" style="display:none;margin-top:8px;font-size:12px;color:var(--text2)"></div>
+            </div>
             <!-- 항목 개별 설정 우선: 행마다 유형 선택 + "상세"로 담당자·설명·와쳐 등 개별 지정 -->
             <div id="jcNewMultiSection" class="form-card">
                 <div class="form-card-title" style="display:flex;justify-content:space-between;align-items:center"><span>생성할 티켓 목록 <span style="font-weight:400;color:var(--text3);font-size:11px">— 항목마다 유형 선택 + 상세에서 개별 설정</span></span><button class="btn btn-sm btn-secondary" style="padding:3px 10px;font-size:11px" onclick="addJcTaskRow('multi')">+ 추가</button></div>
                 <div class="task-row-list" id="jcNewMultiList"></div>
             </div>
-            <div class="form-card">
+            <div class="form-card" id="jcNewCommonCard">
                 <div class="form-card-title">공통 설정 (기본값 — 항목별 상세에서 재정의 가능)</div>
                 <div style="display:flex;gap:10px;margin-bottom:8px">
                     <div class="form-group" style="flex:1;margin-bottom:0"><label>담당자</label><input type="text" id="jcNewAssignee" placeholder="이름 검색..."></div>
@@ -1008,7 +1126,7 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
 
         <!-- 공통: 미리보기 & 진행 -->
         <div style="margin-top:10px;display:flex;gap:8px">
-            <button class="btn btn-sm btn-primary" onclick="previewJiraCreate()">미리보기</button>
+            <button class="btn btn-sm btn-primary" id="jcBtnPreview" onclick="previewJiraCreate()">미리보기</button>
         </div>
         <div id="jcPreviewSection" style="display:none;margin-top:16px">
             <div class="section-title">생성 미리보기 (<span id="jcPreviewCount">0</span>)</div>
@@ -1216,7 +1334,7 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;padding:6px 10px;background:var(--bg2);border-radius:6px;font-size:12px">
                     <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text2)">
-                        <input type="checkbox" id="maintAutoPrefix" onchange="refreshWeeklyLists();previewMaintAll();maintAutosave&&maintAutosave()" style="accent-color:var(--primary)">
+                        <input type="checkbox" id="maintAutoPrefix" onchange="try{localStorage.setItem('maintAutoPrefix',this.checked?'1':'0')}catch(e){};refreshWeeklyLists();previewMaintAll();maintAutosave&&maintAutosave()" style="accent-color:var(--primary)">
                         <span>날짜 자동 추가</span>
                     </label>
                     <span style="color:var(--text3);font-size:11px">체크 시 Task/Sub-task 제목에 26/05/28 같은 날짜가 붙음 (마일스톤 [M##]은 항상 포함)</span>
@@ -3081,6 +3199,285 @@ let jcComps=[],jcLabels=[],jcNewComps=[],jcNewLabels=[];
 let jcNewWatchers=[],jcNewWatcherNames={},jcNewGroupWatchers=[];
 let jcAcInitialized=false;
 
+// ==========================================
+// 신규 티켓 생성 › 세트 프리셋 — 항목마다 상위(Task)를 만들고 프리셋의 하위를 그 밑에 (2026-12-02)
+//   프리셋의 '만드는 방식' 이 세트(kind:'set')면 [프리셋 불러오기] 에서 고르는 순간 세트 화면이 된다 (체크박스 없음).
+//   setTitle 이 Task 제목 틀({마일스톤} · {콘텐츠} · {항목}), setItems 가 기본 항목
+//   (예: 근거리 · 원거리 · 마법 — 몬스터는 늘 3종 한 묶음). 하위 제목은 '{Task 제목} - {하위 이름}'.
+//   하위의 컴포넌트 · 레이블 · 와쳐 · 그룹은 하위에 칸이 있으면(빈 목록이어도) 그 값, 없으면 상위 값을 물려받는다.
+//   이미 있는지는 제목 검색이 아니라 에픽(없으면 수정버전) 밑 Task 와 그 하위 목록을 직접 읽어 본다 —
+//   검색은 방금 만든 티켓을 놓쳐 세트가 두 벌 생겼다.
+// ==========================================
+let _setRunning=false,_jcSetPresetIdx=-1;
+const _setMade=[]; // 이 화면에서 방금 만든 것 — 지라 검색이 아직 못 볼 때를 대비
+const jcSetModeOn=()=>_jcSetPresetIdx>=0&&presets[_jcSetPresetIdx]?.kind==='set';
+function applyJcSetModeUI(){
+    const on=jcSetModeOn();
+    const card=document.getElementById('jcSetCard');if(card)card.style.display=on?'':'none';
+    // 줄 목록용 미리보기 결과 칸은 세트에서는 쓰지 않는다 — [미리보기] 버튼은 세트 미리보기를 새로 그린다
+    if(on){const ps=document.getElementById('jcPreviewSection');if(ps)ps.style.display='none';}
+    /* 수정버전을 목록에서 고르면 값만 바뀌고 입력 이벤트가 없어 미리보기의 [M##] 가 옛 값으로 남았다 (2026-12-02).
+       고를 때 · 직접 고칠 때 모두 다시 그린다 (한 번만 붙인다) */
+    const fv=document.getElementById('jcNewFixVer');
+    if(fv&&!fv._setPreviewBound){fv._setPreviewBound=true;
+        const re=()=>{if(jcSetModeOn())renderSetPreview();};
+        fv._onPick=re;fv.addEventListener('input',re);fv.addEventListener('change',re);}
+    // 세트일 때는 줄 목록 · 상위 티켓 · 공통 설정 대신 프리셋이 정한다
+    ['jcNewParentGroup','jcNewMultiSection','jcNewCommonCard'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=on?'none':'';});
+    const btn=document.getElementById('btnJiraCreate');if(btn&&jcActiveTab==='new')btn.textContent=on?'세트 생성':'Jira 생성';
+    const sel=document.getElementById('jcNewPreset');if(sel)sel.value=on?String(_jcSetPresetIdx):'';
+    const lab=document.getElementById('setPresetLabel');if(lab)lab.textContent=on?presets[_jcSetPresetIdx].name:'';
+    renderSetPreview();
+}
+// 세트 프리셋을 고르면 줄로 펼치지 않고 세트 화면으로 — 제목 틀 · 기본 항목을 채운다
+function pickJcSetPreset(idx){
+    _jcSetPresetIdx=idx;const p=presets[idx]||{};
+    const t=document.getElementById('setTitleTpl');if(t)t.value=p.setTitle||'[{마일스톤}] {항목}';
+    applyJcSetModeUI();
+    setInitRows();
+}
+function exitJcSetMode(){_jcSetPresetIdx=-1;applyJcSetModeUI();}
+function curSetPreset(){
+    const p=presets[_jcSetPresetIdx];if(!p)return null;
+    const own=(o,k,parent)=>Array.isArray(o[k])?[...o[k]]:[...(parent||[])];
+    const parentType=(p.issueType&&p.issueType!=='Mixed'&&p.issueType!=='Sub-task')?p.issueType:'Task';
+    return {
+        name:p.name,parentType,childType:parentType==='Epic'?'Task':'Sub-task',kinds:(p.setKinds&&p.setKinds.length?p.setKinds:p.setItems)||[],
+        taskTitle:(document.getElementById('setTitleTpl')?.value||'').trim()||p.setTitle||'[{마일스톤}] {항목}',
+        task:{assignee:p.assignee||'',assigneeName:p.assigneeName||'',components:[...(p.component||[])],labels:[...(p.labels||[])],watchers:[...(p.watcher||[])],watcherNames:{...(p.watcherNames||{})},groups:[...(p.watcherGroup||[])]},
+        subs:(p.subtasks||[]).map(s=>{const o=typeof s==='string'?{name:s}:(s||{});return{
+            name:String(o.name||'').trim(),assignee:o.assignee||p.assignee||'',assigneeName:o.assigneeName||p.assigneeName||'',
+            components:own(o,'comps',p.component),labels:own(o,'labels',p.labels),watchers:own(o,'watchers',p.watcher),
+            watcherNames:{...(p.watcherNames||{}),...(o.watcherNames||{})},groups:own(o,'groups',p.watcherGroup)};}).filter(s=>s.name),
+    };
+}
+const _spNames=(ids,names)=>(ids||[]).map(id=>(names||{})[id]||id).join(', ');
+function _spSummary(spec){
+    const parts=[esc(spec.assigneeName||'담당자 없음')];
+    if((spec.components||[]).length)parts.push('컴포넌트 '+esc(spec.components.join(', ')));
+    if((spec.labels||[]).length)parts.push('레이블 '+esc(spec.labels.join(', ')));
+    if((spec.watchers||[]).length)parts.push('와쳐 '+esc(_spNames(spec.watchers,spec.watcherNames)));
+    if((spec.groups||[]).length)parts.push('그룹 '+esc(spec.groups.join(', ')));
+    return parts.join(' · ');
+}
+function setNormName(s,fix){s=String(s||'').trim().replace(/\s+/g,' ');return fix?s.replace(/(\S)\(/g,'$1 ('):s;}
+const _setUsesContent=p=>/\{콘텐츠\}/.test(String(p&&p.taskTitle||''));
+const _setUsesItem=p=>/\{(항목|이름|종류)\}/.test(String(p&&p.taskTitle||''));
+/* 항목 한 줄 → 이름 · 종류. 끝의 종류(프리셋 기본 항목 — 근거리 · 원거리 · 마법)를 괄호가 있든 없든 떼어 낸다.
+   '근거리' → 이름 없음 · 종류 근거리, 'Oasis_BloomBeast_Melee 근거리' 나 '… (근거리)' → 이름 Oasis_BloomBeast_Melee · 종류 근거리 (2026-12-02) */
+function setSplitItem(p,line){
+    const kinds=[...(p.kinds||[])].map(k=>String(k||'').trim()).filter(Boolean).sort((a,b)=>b.length-a.length);
+    for(const k of kinds){
+        const m=line.match(new RegExp('^(.*?)\\s*\\(?\\s*'+k.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&')+'\\s*\\)?$'));
+        if(m)return{name:m[1].trim(),kind:k};
+    }
+    return{name:line.trim(),kind:''};
+}
+function setTaskTitle(p,name){
+    const m=(document.getElementById('jcNewFixVer')?.value||'').trim().match(/^(M\d+)/i);const ms=m?m[1].toUpperCase():'';
+    const content=(document.getElementById('setContent')?.value||'').trim();
+    const it=setSplitItem(p,name);
+    let t=String(p.taskTitle||'{항목}');
+    // 이름이 아직 없으면 ' - {이름}' 을, 종류가 없으면 '({종류})' 를 통째로 뺀다
+    if(!it.name)t=t.replace(/\s*[-–—]\s*\{이름\}/g,'').replace(/\{이름\}/g,'');
+    if(!it.kind)t=t.replace(/\s*\(\s*\{종류\}\s*\)/g,'').replace(/\{종류\}/g,'');
+    t=t.split('{항목}').join(name).split('{이름}').join(it.name).split('{종류}').join(it.kind).split('{콘텐츠}').join(content);
+    t=ms?t.split('{마일스톤}').join(ms):t.replace(/\[\{마일스톤\}\]\s*/g,'').split('{마일스톤}').join('');
+    return t.replace(/\s+/g,' ').trim();
+}
+/* 항목 표 — 종류(프리셋 기본 항목: 근거리 · 원거리 · 마법)는 줄로 고정, 사람은 이름 칸만 채운다 (2026-12-02).
+   전에는 '이름 종류' 를 한 줄에 적는 글 칸이라 규칙을 외워야 했고, 종류를 빠뜨리거나 오타를 내도 몰랐다. */
+let _setRows=[]; // [{kind,name,on}]
+const _setKinds=p=>[...((p&&p.kinds)||[])].map(k=>String(k||'').trim()).filter(Boolean);
+const setRowName=r=>setNormName(r.name,document.getElementById('setFixSpace')?.checked!==false);
+function setInitRows(){
+    const p=curSetPreset();const ks=_setKinds(p);
+    _setRows=(ks.length?ks:['']).map(k=>({kind:k,name:'',on:true}));
+    const pb=document.getElementById('setPasteBox');if(pb)pb.style.display='none';
+    renderSetRows();
+}
+function setAddGroup(){const ks=_setKinds(curSetPreset());(ks.length?ks:['']).forEach(k=>_setRows.push({kind:k,name:'',on:true}));renderSetRows();}
+function setRemoveRow(i){_setRows.splice(i,1);renderSetRows();}
+function renderSetRows(){
+    const box=document.getElementById('setRowsBox');if(!box)return;
+    const p=curSetPreset();if(!p){box.innerHTML='';renderSetPreview();return;}
+    const ks=_setKinds(p);
+    box.innerHTML=_setRows.map((r,i)=>{
+        const opts=(ks.length&&!r.kind?'<option value="" selected>종류?</option>':'')+(ks.length?'':'<option value=""></option>')+ks.map(k=>`<option value="${esc(k)}"${k===r.kind?' selected':''}>${esc(k)}</option>`).join('');
+        return `<div class="set-row${r.on?'':' off'}${r.on&&ks.length&&!r.kind?' bad':''}">
+            <input type="checkbox" ${r.on?'checked':''} onchange="_setRows[${i}].on=this.checked;renderSetRows()" title="이번에 만들기">
+            <select onchange="_setRows[${i}].kind=this.value;renderSetRows()" title="종류">${opts}</select>
+            <input type="text" value="${esc(r.name)}" placeholder="이름 (비우면 종류만)" oninput="_setRows[${i}].name=this.value;setRowAutoOn(${i},this);setRowTitleUpdate(${i})">
+            <span class="set-row-title" id="setRowTitle_${i}"></span>
+            <button class="wt-del" onclick="setRemoveRow(${i})" title="줄 삭제">✕</button>
+        </div>`;
+    }).join('')||'<div class="sp-empty">줄이 없습니다 — [+ 한 묶음 더] 를 누르세요.</div>';
+    _setRows.forEach((r,i)=>setRowTitleUpdate(i,true));
+    renderSetPreview();
+}
+// 꺼 둔 줄에 이름을 적으면 저절로 켠다. 다시 그리면 한글 입력(조합) 이 끊기므로 줄 모양만 바꾼다
+function setRowAutoOn(i,input){
+    const r=_setRows[i];if(!r||r.on||!input.value.trim())return;
+    r.on=true;const rw=input.closest('.set-row');if(!rw)return;
+    rw.classList.remove('off');rw.querySelector('input[type=checkbox]').checked=true;
+    const sl=rw.querySelector('select');rw.classList.toggle('bad',!r.kind&&!!sl&&[...sl.options].some(o=>o.value));
+}
+function setRowTitleUpdate(i,noPreview){
+    const p=curSetPreset();const r=_setRows[i];const el=document.getElementById('setRowTitle_'+i);
+    if(el&&p&&r)el.textContent=r.on?'→ '+setTaskTitleOf(p,setRowName(r),r.kind):'(이번에는 만들지 않음)';
+    if(!noPreview)renderSetPreview();
+}
+// 이름 목록 붙여넣기 — 종류는 '(근거리)' 같은 글자나 이름의 _Melee · _Ranged · _Wizard 로 알아낸다
+function setTogglePaste(show){
+    const b=document.getElementById('setPasteBox');if(!b)return;
+    const on=show===undefined?b.style.display==='none':show;
+    b.style.display=on?'':'none';if(on)document.getElementById('setPasteText')?.focus();
+}
+const _SET_SUFFIX={melee:'근거리',warrior:'근거리',fighter:'근거리',ranged:'원거리',archer:'원거리',wizard:'마법',mage:'마법',magic:'마법'};
+function setGuessKind(p,line){
+    const ks=_setKinds(p);const sp=setSplitItem(p,line);
+    if(sp.kind)return sp;
+    const m=line.match(/_(melee|warrior|fighter|ranged|archer|wizard|mage|magic)(?![a-z])/i);
+    const k=m?_SET_SUFFIX[m[1].toLowerCase()]:'';
+    return{name:line.trim(),kind:ks.includes(k)?k:''};
+}
+function setApplyPaste(){
+    const p=curSetPreset();if(!p)return;
+    const fix=document.getElementById('setFixSpace')?.checked!==false;
+    const lines=(document.getElementById('setPasteText')?.value||'').split(/\r?\n/).map(x=>setNormName(x,fix)).filter(Boolean);
+    if(!lines.length){showToast('붙여넣을 이름이 없습니다.','error');return;}
+    let unknown=0;
+    lines.forEach(line=>{
+        const g=setGuessKind(p,line);if(!g.kind)unknown++;
+        // 같은 종류의 빈 이름 줄부터 채우고, 모자라면 줄을 더한다
+        const slot=g.kind&&_setRows.find(r=>!String(r.name||'').trim()&&r.kind===g.kind);
+        if(slot){slot.name=g.name;slot.on=true;}else _setRows.push({kind:g.kind,name:g.name,on:true});
+    });
+    // 이름이 안 들어간 기본 줄은 '종류만' 티켓이 되지 않게 체크를 푼다
+    let off=0;_setRows.forEach(r=>{if(r.on&&!String(r.name||'').trim()){r.on=false;off++;}});
+    const t=document.getElementById('setPasteText');if(t)t.value='';
+    setTogglePaste(false);renderSetRows();
+    showToast(`${lines.length}개를 넣었습니다.${off?` 이름이 없는 줄 ${off}개는 체크를 풀었습니다.`:''}${unknown?` 종류를 모르는 ${unknown}개는 빨간 줄에서 골라 주세요.`:''}`,unknown?'error':'success',6000);
+}
+function setTaskTitleOf(p,name,kind){
+    const m=(document.getElementById('jcNewFixVer')?.value||'').trim().match(/^(M\d+)/i);const ms=m?m[1].toUpperCase():'';
+    const content=(document.getElementById('setContent')?.value||'').trim();
+    const line=[name,kind].filter(Boolean).join(' ');
+    let t=String(p.taskTitle||'{항목}');
+    // 이름이 아직 없으면 ' - {이름}' 을, 종류가 없으면 '({종류})' 를 통째로 뺀다
+    if(!name)t=t.replace(/\s*[-–—]\s*\{이름\}/g,'').replace(/\{이름\}/g,'');
+    if(!kind)t=t.replace(/\s*\(\s*\{종류\}\s*\)/g,'').replace(/\{종류\}/g,'');
+    t=t.split('{항목}').join(line).split('{이름}').join(name).split('{종류}').join(kind).split('{콘텐츠}').join(content);
+    t=ms?t.split('{마일스톤}').join(ms):t.replace(/\[\{마일스톤\}\]\s*/g,'').split('{마일스톤}').join('');
+    return t.replace(/\s+/g,' ').trim();
+}
+// 체크된 줄마다 상위 1개 + 하위. 같은 제목이 되는 줄은 한 번만 (dupRows 로 센다)
+function setPlan(){
+    const p=curSetPreset();if(!p)return[];
+    const seen=new Set();const out=[];setPlan.dupRows=0;
+    _setRows.forEach(r=>{
+        if(!r.on)return;const name=setRowName(r);if(!name&&!r.kind)return;
+        const title=setTaskTitleOf(p,name,r.kind);
+        if(seen.has(title)){setPlan.dupRows++;return;}seen.add(title);
+        out.push({name:name||r.kind,title,subs:p.subs.map(s=>({spec:s,title:`${title} - ${s.name}`}))});
+    });
+    return out;
+}
+function renderSetPreview(){
+    // 줄 오른쪽 제목도 같이 (콘텐츠 · 수정버전 · 제목 틀을 고쳐도 바로 보이게)
+    if(typeof _setRows!=='undefined')_setRows.forEach((r,i)=>setRowTitleUpdate(i,true));
+    const p=curSetPreset();const info=document.getElementById('setPresetInfo'),pv=document.getElementById('setPreview'),cnt=document.getElementById('setCount');
+    if(!info||!pv)return;
+    if(!p){info.innerHTML='';pv.innerHTML='';if(cnt)cnt.textContent='';return;}
+    const cg=document.getElementById('setContentGroup');if(cg)cg.style.display=_setUsesContent(p)?'':'none';
+    info.innerHTML=`<div class="si-row"><span class="si-name">${esc(p.parentType)} · ${esc(p.name)}</span><span>${_spSummary(p.task)}</span></div>`+(p.subs.length?p.subs.map(s=>`<div class="si-row"><span class="si-name">└ ${esc(s.name)}</span><span>${_spSummary(s)}</span></div>`).join(''):'<div style="color:var(--warn)">이 프리셋에는 하위가 없습니다 — 상위만 만들어집니다.</div>');
+    const plan=setPlan();
+    if(cnt)cnt.textContent=plan.length?`(${p.parentType} ${plan.length} + 하위 ${plan.length*p.subs.length})`:'';
+    pv.innerHTML=plan.length?plan.map(t=>`<div class="sp-task">${esc(p.parentType)} · ${esc(t.title)}</div>`+t.subs.map(s=>`<div class="sp-sub">└ ${esc(s.title)}</div>`).join('')).join(''):'<div class="sp-empty">항목을 넣으면 만들 제목이 나옵니다.</div>';
+}
+// 이미 있는 것: 에픽(없으면 수정버전) 밑 상위와 그 하위를 목록으로 읽는다
+async function setExisting(epicKey,ver){
+    const j=getJiraSettings();const N=window.AutoJiraUtils.normSummary;
+    const jql=epicKey?`parent = ${epicKey}`:`project=${j.projectKey} AND fixVersion="${ver.replace(/\\/g,'\\\\').replace(/"/g,'\\"')}" AND issuetype not in subTaskIssueTypes()`;
+    const map=new Map();let token='';
+    for(let page=0;page<30;page++){
+        const r=await jiraFetch(`/rest/api/3/search/jql?jql=${encodeURIComponent(jql)}&fields=summary,subtasks&maxResults=100`+(token?`&nextPageToken=${encodeURIComponent(token)}`:''));
+        if(!r.ok)throw new Error(`지라 검색 실패 (${r.status})`);
+        const d=await r.json();
+        (d.issues||[]).forEach(it=>{const subs=new Map();((it.fields||{}).subtasks||[]).forEach(st=>subs.set(N((st.fields||{}).summary||''),st.key));map.set(N((it.fields||{}).summary||''),{key:it.key,subs});});
+        if(d.isLast||!d.nextPageToken)break;token=d.nextPageToken;
+    }
+    // 방금 만든 것도 더한다 (검색 색인이 늦을 때)
+    _setMade.filter(x=>!x.parent).forEach(x=>{if(!map.has(N(x.summary)))map.set(N(x.summary),{key:x.key,subs:new Map()});});
+    _setMade.filter(x=>x.parent).forEach(x=>{const t=[...map.values()].find(v=>v.key===x.parent);if(t&&!t.subs.has(N(x.summary)))t.subs.set(N(x.summary),x.key);});
+    return map;
+}
+async function createSetTickets(){
+    if(_setRunning)return;
+    const j=getJiraSettings();if(!j.isValid){showToast('Jira 설정을 먼저 완료하세요.','error');return;}
+    const p=curSetPreset();if(!p){showToast('[프리셋 불러오기] 에서 세트로 쓸 프리셋을 고르세요.','error');return;}
+    if(_setUsesContent(p)&&!(document.getElementById('setContent')?.value||'').trim()){showToast('콘텐츠를 적어 주세요 (예: 8필드).','error');return;}
+    const ver=(document.getElementById('jcNewFixVer')?.value||'').trim();
+    if(!ver){showToast('수정버전을 고르세요.','error');return;}
+    const epicRaw=(document.getElementById('setEpic')?.value||'').trim();const epicKey=epicRaw?jcTypedKey(epicRaw):'';
+    if(epicRaw&&!epicKey){showToast('상위 에픽은 PM-37698 이나 37698 처럼 적어 주세요.','error');return;}
+    if(_setKinds(p).length&&_setRows.some(r=>r.on&&!r.kind)){showToast('종류를 고르지 않은 줄이 있습니다 (빨간 줄).','error');return;}
+    const plan=setPlan();if(!plan.length){showToast('만들 줄이 없습니다 — 체크된 줄이 있는지 보세요.','error');return;}
+    if(setPlan.dupRows){showToast(`같은 제목이 되는 줄이 ${setPlan.dupRows}개 있습니다 (예: 이름이 빈 같은 종류 줄). 이름을 넣거나 줄을 지워 주세요.`,'error',6000);return;}
+    // 항목이 둘 이상인데 제목 틀에 {항목} 이 없으면 제목이 모두 같아진다
+    if(plan.length>1&&!_setUsesItem(p)){showToast('항목이 여럿이면 세트 제목 틀에 {항목} 이 있어야 합니다.','error');return;}
+    const N=window.AutoJiraUtils.normSummary;
+    const btn=document.getElementById('btnJiraCreate'),prog=document.getElementById('setProgress');
+    const label=btn.textContent;_setRunning=true;btn.disabled=true;btn.textContent='확인 중...';
+    prog.style.display='';prog.textContent='이미 있는 티켓을 확인하는 중...';
+    try{
+        let existing;
+        try{existing=await setExisting(p.parentType==='Epic'?'':epicKey,ver);}catch(e){prog.textContent=`이미 있는지 확인하지 못해 만들지 않았습니다: ${e.message}`;showToast('이미 있는지 확인하지 못해 만들지 않았습니다.','error',6000);return;}
+        const lines=[],skipped=[];let newTasks=0,newSubs=0;
+        plan.forEach(t=>{
+            const ex=existing.get(N(t.title));t.key=ex?ex.key:null;
+            if(ex)skipped.push({key:ex.key,type:p.parentType,summary:t.title,reason:'이미 있음'});else{newTasks++;lines.push(`${p.parentType} · ${t.title}`);}
+            t.subs.forEach(s=>{s.key=(ex&&ex.subs.get(N(s.title)))||null;if(s.key)skipped.push({key:s.key,type:p.childType,summary:s.title,reason:'이미 있음'});else{newSubs++;lines.push(`   └ ${s.title}${t.key?`  (${t.key} 밑)`:''}`);}});
+        });
+        if(!newTasks&&!newSubs){prog.textContent='모두 이미 있습니다.';showToast('모두 이미 있습니다. 새로 만들 것이 없습니다.','info',5000);return;}
+        const MAXL=15;const listTxt=lines.slice(0,MAXL).join('\n')+(lines.length>MAXL?`\n… 외 ${lines.length-MAXL}건`:'');
+        const head=`프리셋 "${p.name}" · 수정버전 ${ver}${epicKey&&p.parentType!=='Epic'?` · 에픽 ${epicKey}`:''}`;
+        if(!await confirmAsync(`새로 ${newTasks+newSubs}건 생성 (${p.parentType} ${newTasks} + 하위 ${newSubs})${skipped.length?`\n이미 있음 ${skipped.length}건은 다시 만들지 않습니다.`:''}\n${head}\n\n${listTxt}\n\n계속하시겠습니까?`)){prog.style.display='none';return;}
+        btn.textContent='생성 중...';_cancelCreation=false;
+        const total=newTasks+newSubs;let done=0;const created=[],errors=[];
+        const desc={type:'doc',version:1,content:[{type:'paragraph',content:[{type:'text',text:'-'}]}]};
+        const rep=document.getElementById('jcNewReporterId')?.value||'';
+        const pri=document.getElementById('jcNewPriority')?.value||'Medium';
+        const bodyOf=(summary,spec,type,parentKey)=>({fields:{project:{key:j.projectKey},issuetype:{name:type},summary,description:desc,fixVersions:[{name:ver}],priority:{name:pri},
+            ...(spec.assignee?{assignee:{accountId:spec.assignee}}:{}),...(rep?{reporter:{accountId:rep}}:{}),
+            ...((spec.components||[]).length?{components:spec.components.map(name=>({name}))}:{}),...((spec.labels||[]).length?{labels:spec.labels}:{}),
+            ...(parentKey?{parent:{key:parentKey}}:{})}});
+        const make=async(summary,spec,type,parentKey)=>{
+            const r=await jiraFetch('/rest/api/3/issue',{method:'POST',body:JSON.stringify(bodyOf(summary,spec,type,parentKey))});
+            if(!r.ok){const tx=await r.text();errors.push(`${type} [${summary}]: ${parseJiraErrorMsg?parseJiraErrorMsg(tx):tx}`);return null;}
+            const d=await r.json();_setMade.push({key:d.key,summary,parent:parentKey&&type===p.childType?parentKey:''});
+            created.push({key:d.key,type,summary,assignee:spec.assignee||'',assigneeName:spec.assigneeName||''});
+            // 와쳐 · 그룹 와쳐 — 실패해도 티켓은 만들어졌다. 완료로만 보이지 않게 오류로 남긴다
+            const wr=await applyWatchersToIssue(d.key,spec.watchers||[],spec.groups||[]);
+            if(wr&&wr.ok===false)errors.push(`와쳐 [${d.key}] (티켓은 만들어짐): ${wr.error||'지정 실패'}`);
+            done++;prog.textContent=`생성 중... ${done}/${total} - ${summary}`;
+            return d.key;
+        };
+        for(const t of plan){
+            if(_cancelCreation)break;
+            if(!t.key){
+                t.key=await make(t.title,p.task,p.parentType,p.parentType==='Epic'?'':epicKey);
+                if(!t.key){t.subs.forEach(s=>{if(!s.key)errors.push(`${p.childType} [${s.title}]: 상위 생성 실패로 만들지 않음`);});continue;}
+            }
+            for(const s of t.subs){if(_cancelCreation)break;if(!s.key)s.key=await make(s.title,s.spec,p.childType,t.key);}
+        }
+        prog.textContent=_cancelCreation?`중단됨: ${created.length}건 생성됨`:errors.length?`완료: ${created.length}건 생성, ${errors.length}건 오류`:`완료! ${created.length}건 생성됨`;
+        _lastCreationContext=null;
+        if(created.length||errors.length)showCreationResult(created,errors,skipped);
+    }catch(e){prog.textContent=`오류: ${e.message}`;showToast('생성 중 오류','error');}
+    finally{_setRunning=false;btn.disabled=false;btn.textContent=label;}
+}
+
 function switchJiraCreateTab(tab,btn){
     jcActiveTab=tab;
     document.querySelectorAll('#modalJiraCreate .tab-bar button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
@@ -3089,8 +3486,9 @@ function switchJiraCreateTab(tab,btn){
     document.getElementById('jcTabClone').style.display=tab==='clone'?'':'none';
     document.getElementById('jcPreviewSection').style.display='none';
     const btnJiraCreate=document.getElementById('btnJiraCreate');
-    btnJiraCreate.textContent=tab==='existing'?'하위 태스크 생성':tab==='clone'?'복제 생성':'Jira 생성';
-    btnJiraCreate.onclick=tab==='clone'?function(){createCloneTickets()}:function(){executeJiraCreate()};
+    btnJiraCreate.textContent=tab==='existing'?'하위 태스크 생성':tab==='clone'?'복제 생성':(tab==='new'&&jcSetModeOn())?'세트 생성':'Jira 생성';
+    // 신규 탭은 [세트로 만들기] 가 켜져 있으면 세트로 만든다
+    btnJiraCreate.onclick=tab==='clone'?function(){createCloneTickets()}:tab==='new'?function(){jcSetModeOn()?createSetTickets():executeJiraCreate()}:function(){executeJiraCreate()};
 }
 
 async function openJiraCreate(){
@@ -3103,6 +3501,11 @@ async function openJiraCreate(){
         refreshReporterWarn('jcExistingReporterStatus','jcNewReporterStatus');
         fillMyReporter(['jcExistingReporter','jcExistingReporterId'],['jcNewReporter','jcNewReporterId']);
         jcActiveTab='existing';
+        // 세트는 열 때마다 풀린 채로 (항목 · 콘텐츠 · 에픽도 비움)
+        ['setEpic','setTitleTpl','setContent','setPasteText'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+        _setRows=[];
+        exitJcSetMode();
+        const sp=document.getElementById('setProgress');if(sp)sp.style.display='none';
         ['jcExistingSearch','jcExistingKey','jcNewSummary','jcNewAssignee','jcNewParentKey','jcNewParent','jcNewFixVer','jcExistingFixVer'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
         // 담당자 칸은 글만 지우면 전에 고른 사람의 id 가 dataset 에 남아 그대로 배정된다
         const na1=document.getElementById('jcNewAssignee');if(na1)delete na1.dataset.accountId;
@@ -3316,8 +3719,154 @@ async function loadJcExistingChildren(parentKey){
 
 let jcTaskRows={existing:[],new:[],multi:[]};
 let jcMultiTypes=[]; // 'multi' 탭 행별 이슈 유형 ('Epic'|'Task'|'Sub-task'), jcTaskRows.multi와 동일 인덱스
-let jcRowSettings={}; // 'existing_0' → {assignee,assigneeName,labels,comps,watchers,watcherNames,groups,description}
+let jcRowSettings={}; // 'existing_0' → {assignee,assigneeName,reporter,reporterName,labels,comps,watchers,watcherNames,groups,description,none:{칸:true}} — 칸 규칙은 아래 jcRowResolve
 let jcRowErrors={}; // 'existing_0' → '오류 메시지' (생성 실패 시 인라인 표시)
+/* 줄 설정은 칸마다 정한다 (2026-12-02 — 줄마다 있던 '공통값 적용 / 개별값만' 체크박스는 헷갈려서 없앴다).
+   - 컴포넌트·레이블·와쳐·그룹: 줄에 값이 있으면 그 값(개별), 비었거나 없으면 공통 설정을 따른다(공통 따름).
+     none[칸]===true 면 '없음' — 공통도 쓰지 않는다.
+   - 담당자·보고자: 줄에 사람이 있으면 그 사람, none.assignee / none.reporter 면 아무도(담당 미배정 · 보고자 안 보냄), 아니면 공통.
+   빈 목록 = 공통 따름 은 예전 저장(줄 · 드래프트 · 프리셋)과 같은 뜻이라 그대로 읽힌다.
+   미리보기와 실제 생성이 같은 값을 쓰도록 둘 다 jcRowResolve 만 거친다. */
+const JC_ROW_LIST_KEYS=['comps','labels','watchers','groups'];
+const JC_ROW_FIELD_NAME={assignee:'담당',reporter:'보고자',comps:'컴포넌트',labels:'레이블',watchers:'와쳐',groups:'그룹 와쳐'};
+// 옛 '개별값만'(useCommonDefaults:false) 줄 → 비어 있던 칸을 '없음' 으로 옮기고 표시를 지운다. 그 밖의 줄은 손대지 않는다
+function jcRowNormalize(rowSet){
+    if(!rowSet||typeof rowSet!=='object'||!('useCommonDefaults' in rowSet))return rowSet;
+    if(rowSet.useCommonDefaults===false){
+        const none={...(rowSet.none||{})};
+        JC_ROW_LIST_KEYS.forEach(k=>{if(!(Array.isArray(rowSet[k])&&rowSet[k].length))none[k]=true;});
+        if(!rowSet.assignee&&!rowSet.assigneeName)none.assignee=true;
+        if(!rowSet.reporter&&!rowSet.reporterName)none.reporter=true;
+        rowSet.none=none;
+    }
+    delete rowSet.useCommonDefaults;
+    return rowSet;
+}
+// ---- 줄 상세: 보이는 값이 그대로 (2026-12-02) ----
+// 이 칸을 이 줄에서 바꿨는지 (줄 값이 있거나 비움 표시)
+function jcRowEdited(rowSet,k){
+    if(!rowSet)return false;
+    if(rowSet.none?.[k])return true;
+    if(k==='assignee'||k==='reporter')return !!(rowSet[k]||rowSet[k+'Name']);
+    return Array.isArray(rowSet[k])&&rowSet[k].length>0;
+}
+function jcRowEditorHtml(tab,i,rowKey,rowSet){
+    const c=jcCommonOf(tab);const r=jcRowResolve(tab,rowSet,c);
+    const names=Object.assign({},c.watcherNames||{},rowSet.watcherNames||{});
+    const undo=k=>jcRowEdited(rowSet,k)?`<button class="jre-undo" title="아래 공통 설정 값으로 되돌리기" onclick="jcRowUndo('${tab}',${i},'${k}')">↺</button>`:'';
+    const empty='<span class="jre-empty">비어 있음</span>';
+    const person=(k,label)=>{
+        const p=r[k];const has=p.id||p.name;
+        const chip=has?`<span class="jre-tag">${esc(p.name||보일이름(p.id))}<b title="빼기" onclick="jcRowPersonClear('${tab}',${i},'${k}')">×</b></span>`:empty;
+        return `<div class="jre-row"><span class="jre-lbl">${label}</span><div class="jre-val">${chip}<input type="text" class="jre-in" id="jreIn_${k}_${rowKey}" placeholder="${has?'바꾸기':'지정'} (검색)" autocomplete="off"></div>${undo(k)}</div>`;
+    };
+    const list=(k,label)=>{
+        const v=r[k]||[];
+        const tags=v.length?v.map(x=>`<span class="jre-tag" data-v="${esc(x)}">${esc(k==='watchers'?보일이름(x,names):x)}<b title="빼기" onclick="jcRowListRemove('${tab}',${i},'${k}',this.parentNode.dataset.v)">×</b></span>`).join(''):empty;
+        return `<div class="jre-row"><span class="jre-lbl">${label}</span><div class="jre-val">${tags}<input type="text" class="jre-in" id="jreIn_${k}_${rowKey}" placeholder="추가 (검색)" autocomplete="off"></div>${undo(k)}</div>`;
+    };
+    return `<div class="jre-grid">
+        ${tab==='existing'&&!jcRowEdited(rowSet,'assignee')&&!r.assignee.id?`<div class="jre-row"><span class="jre-lbl">담당자</span><div class="jre-val"><span class="jre-empty">지정 안 함</span><input type="text" class="jre-in" id="jreIn_assignee_${rowKey}" placeholder="지정 (검색)" autocomplete="off"></div></div>`:person('assignee','담당자')}
+        ${person('reporter','보고자')}
+        ${list('comps','컴포넌트')}
+        ${list('labels','레이블')}
+        ${list('watchers','와쳐')}
+        ${list('groups','그룹 와쳐')}
+        <div class="jre-row jre-wide"><span class="jre-lbl">설명</span><textarea class="jre-desc" placeholder="이 줄만의 설명 (선택)" oninput="jcRowSet('${tab}',${i}).description=this.value;jcAutosave&&jcAutosave()">${esc(rowSet.description||'')}</textarea></div>
+    </div>`;
+}
+function jcRowSet(tab,i){const k=`${tab}_${i}`;if(!jcRowSettings[k])jcRowSettings[k]={};return jcRowSettings[k];}
+function jcRowChanged(tab){renderJcTaskRows(tab);if(typeof jcAutosave==='function')jcAutosave();}
+function jcRowUndo(tab,i,k){const s=jcRowSet(tab,i);if(s.none)delete s.none[k];if(k==='assignee'||k==='reporter'){delete s[k];delete s[k+'Name'];}else delete s[k];jcRowChanged(tab);}
+function jcRowPersonClear(tab,i,k){const s=jcRowSet(tab,i);delete s[k];delete s[k+'Name'];s.none={...(s.none||{}),[k]:true};jcRowChanged(tab);}
+function jcRowPersonPick(tab,i,k,id,name){const s=jcRowSet(tab,i);s[k]=id;s[k+'Name']=name;if(s.none)delete s.none[k];jcRowChanged(tab);}
+// 목록 칸: 지금 보이는 값에서 빼거나 더해 이 줄의 값으로 둔다. 다 빼면 '비움'
+function jcRowListRemove(tab,i,k,v){
+    const s=jcRowSet(tab,i);const cur=jcRowResolve(tab,s)[k].filter(x=>x!==v);
+    if(cur.length){s[k]=cur;if(s.none)delete s.none[k];}else{delete s[k];s.none={...(s.none||{}),[k]:true};}
+    jcRowChanged(tab);
+}
+function jcRowListAdd(tab,i,k,v,label){
+    // 공통 목록을 그대로 쓰면 push 가 공통 설정까지 바꿔 다른 줄에도 들어갔다 — 복사해서 고친다
+    const s=jcRowSet(tab,i);const cur=[...jcRowResolve(tab,s)[k]];
+    if(!cur.includes(v))cur.push(v);
+    s[k]=[...cur];if(s.none)delete s.none[k];
+    if(k==='watchers'&&label){s.watcherNames={...(s.watcherNames||{}),[v]:label};}
+    jcRowChanged(tab);
+}
+// 펼친 줄의 검색칸에 자동완성 — 고르면 바로 이 줄에 반영
+async function setupJcRowEditorAutocomplete(tab){
+    const [comps,lbls,grps]=await Promise.all([fetchComponents(),fetchLabels(),fetchGroups()]);
+    const opt=names=>async q=>names.filter(n=>n.toLowerCase().includes(q.toLowerCase())).map(n=>({value:n,label:n}));
+    const src={comps:opt(comps.map(x=>x.name)),labels:opt(Array.isArray(lbls)?lbls:[]),groups:opt(grps||[]),watchers:jcUserSearch,assignee:jcUserSearch,reporter:jcUserSearch};
+    (jcTaskRows[tab]||[]).forEach((_,i)=>{
+        const rowKey=`${tab}_${i}`;if(!jcExpanded[rowKey])return;
+        Object.keys(src).forEach(k=>{
+            const el=document.getElementById(`jreIn_${k}_${rowKey}`);if(!el||el._acBound)return;el._acBound=true;
+            makeAutocomplete(el,src[k],(val,label)=>{
+                setTimeout(()=>{if(k==='assignee'||k==='reporter')jcRowPersonPick(tab,i,k,val,label);else jcRowListAdd(tab,i,k,val,label);},0);
+                return false;
+            });
+        });
+    });
+}
+function jcRowNormalizeAll(){Object.values(jcRowSettings||{}).forEach(jcRowNormalize);}
+// 목록 칸: 개별 → 없음 → 공통
+function jcRowList(rowSet,key,common){
+    const own=rowSet?.[key];
+    if(Array.isArray(own)&&own.length)return own;
+    if(rowSet?.none?.[key])return [];
+    return common||[];
+}
+// 사람 칸('assignee'|'reporter'): 개별 → 없음 → 공통. {id,name}
+function jcRowPerson(rowSet,key,commonId,commonName){
+    const id=rowSet?.[key]||'',name=rowSet?.[key+'Name']||'';
+    if(id||name)return{id,name};
+    if(rowSet?.none?.[key])return{id:'',name:''};
+    return{id:commonId||'',name:commonName||''};
+}
+// 탭의 공통 설정 값 ('existing' = 기존 티켓에 추가 — 공통 담당자 칸이 없다, 그 밖 = 신규)
+function jcCommonOf(tab){
+    const ex=tab==='existing';
+    const 칸=id=>document.getElementById(id);
+    const a=ex?null:칸('jcNewAssignee');
+    return{
+        assigneeId:a?.dataset?.accountId||'',assigneeName:a?.value||'',
+        reporterId:칸(ex?'jcExistingReporterId':'jcNewReporterId')?.value||'',
+        reporterName:칸(ex?'jcExistingReporter':'jcNewReporter')?.value||'',
+        comps:ex?jcComps:jcNewComps,labels:ex?jcLabels:jcNewLabels,
+        watchers:ex?jcWatchers:jcNewWatchers,watcherNames:ex?jcWatcherNames:jcNewWatcherNames,
+        groups:ex?jcGroupWatchers:jcNewGroupWatchers,
+    };
+}
+// 이 줄에 실제로 쓸 값 — 미리보기 · 생성 공용
+function jcRowResolve(tab,rowSet,common){
+    jcRowNormalize(rowSet);
+    const c=common||jcCommonOf(tab);
+    return{
+        comps:jcRowList(rowSet,'comps',c.comps),labels:jcRowList(rowSet,'labels',c.labels),
+        watchers:jcRowList(rowSet,'watchers',c.watchers),groups:jcRowList(rowSet,'groups',c.groups),
+        // 이름표는 합친다 — 줄에 적힌 이름이 먼저, 없으면 공통으로 메운다 (빈 객체가 공통 이름표를 밀어내 번호가 찍혔었다)
+        watcherNames:Object.assign({},c.watcherNames||{},rowSet?.watcherNames||{}),
+        assignee:jcRowPerson(rowSet,'assignee',c.assigneeId,c.assigneeName),
+        reporter:jcRowPerson(rowSet,'reporter',c.reporterId,c.reporterName),
+    };
+}
+// 줄 요약 칩 글: 손대지 않은 줄은 '공통 설정대로', 바꾼 줄은 '바꿈: 담당, 와쳐' (어느 칸을 바꿨는지). {text, title, plain}
+function jcRowSummary(rowSet){
+    jcRowNormalize(rowSet);
+    const keys=['assignee','reporter',...JC_ROW_LIST_KEYS].filter(k=>jcRowEdited(rowSet,k));
+    const names=keys.map(k=>JC_ROW_FIELD_NAME[k]);
+    if(rowSet&&rowSet.description)names.push('설명');
+    if(!names.length)return{text:'공통 설정대로',title:'아래 공통 설정 값이 그대로 들어갑니다. ▼ 를 눌러 이 줄만 바꿀 수 있습니다.',plain:true};
+    const detail=keys.map(k=>{
+        if(rowSet.none?.[k]&&!(k==='assignee'||k==='reporter'?(rowSet[k]||rowSet[k+'Name']):(Array.isArray(rowSet[k])&&rowSet[k].length)))return JC_ROW_FIELD_NAME[k]+': 비움';
+        if(k==='assignee'||k==='reporter')return JC_ROW_FIELD_NAME[k]+': '+(rowSet[k+'Name']||보일이름(rowSet[k]));
+        return JC_ROW_FIELD_NAME[k]+': '+(k==='watchers'?rowSet[k].map(w=>보일이름(w,rowSet.watcherNames)):rowSet[k]).join(', ');
+    });
+    if(rowSet.description)detail.push('설명: '+rowSet.description.slice(0,40)+(rowSet.description.length>40?'…':''));
+    return{text:'바꿈: '+names.join(', '),title:[...detail,'나머지 칸은 아래 공통 설정 값이 들어갑니다.'].join('\n'),plain:false};
+}
 // 성공한 인덱스를 제거하고 실패한 인덱스의 행/설정을 유지하면서 인덱스를 재정렬
 function compactJcTabAfterCreate(tab,successIdx,errorMap){
     // 성공 0건 + 오류만 있을 때: 인덱스 변동 없으니 오류만 매핑
@@ -3439,6 +3988,8 @@ function renderJcTaskRows(tab,skipIdx){
         return;
     }
     const parentTitle=getParentTitle(tab);
+    jcRowNormalizeAll();
+    const 공통=jcCommonOf(tab);
     jcTaskRows[tab].forEach((val,i)=>{
         const m=val.match(/^\[([A-Z]+-\d+)\]\s*(.*)/);
         const wrapper=document.createElement('div');
@@ -3451,17 +4002,15 @@ function renderJcTaskRows(tab,skipIdx){
         const placeholder=isMulti?'티켓 제목 입력...':'하위 제목 입력 (마일스톤 자동 연결)';
         const rowKey=`${tab}_${i}`;
         const rowSet=jcRowSettings[rowKey];
-        const hasSettings=rowSet&&(rowSet.assigneeName||rowSet.reporterName||rowSet.description||rowSet.labels?.length||rowSet.comps?.length||rowSet.groups?.length);
         const hasError=!!jcRowErrors[rowKey];
         if(hasError)div.style.cssText=(div.style.cssText||'')+';border:1px solid rgba(229,115,115,.5);background:rgba(229,115,115,.06);border-radius:6px;padding:4px';
         const typeSelect=isMulti?`<select style="flex:0 0 100px;height:32px;font-size:12px" onchange="setJcRowType(${i},this.value)"><option value="Epic"${jcMultiTypes[i]==='Epic'?' selected':''}>Epic</option><option value="Task"${jcMultiTypes[i]==='Task'?' selected':''}>Task</option><option value="Sub-task"${jcMultiTypes[i]==='Sub-task'?' selected':''}>Sub-task</option></select>`:'';
         const isExpanded=jcExpanded[rowKey];
-        const useCommonDefaults=rowSet?.useCommonDefaults!==false;
-        const commonToggle=`<label style="display:flex;align-items:center;gap:6px;cursor:pointer;flex-shrink:0;padding:4px 6px;background:rgba(0,0,0,.02);border-radius:4px;border:1px solid transparent" title="✓ 공통 설정값 사용 / ✕ 개별 설정만 사용">
-  <input type="checkbox" ${useCommonDefaults?'checked':''} onchange="toggleJcCommonDefaults('${tab}',${i});renderJcTaskRows('${tab}')" style="width:18px;height:18px;cursor:pointer;flex-shrink:0">
-  <span style="font-size:12px;color:var(--text2);font-weight:500;white-space:nowrap">${useCommonDefaults?'공통값 적용':'개별값만'}</span>
-</label>`;
-        div.innerHTML=`<div style="display:flex;align-items:center;gap:6px;flex:1">${badge}${typeSelect}<input type="text" class="jc-row-title" data-idx="${i}" value="${esc(val)}" placeholder="${placeholder}"></div>${commonToggle}${hasError?'<span style="font-size:12px;padding:4px 8px;border-radius:4px;background:rgba(229,115,115,.2);color:#d32f2f;flex-shrink:0;font-weight:500">오류</span>':''}<button onclick="toggleJcExpanded('${tab}',${i});renderJcTaskRows('${tab}')" title="설정 펼치기" style="background:none;border:none;cursor:pointer;color:var(--text2);font-size:12px;flex-shrink:0;padding:0 4px">▼</button><button class="task-row-del" onclick="removeJcTaskRow('${tab}',${i})">✕</button>`;
+        /* 줄 요약 칩 — 이 줄이 공통을 따르는지, 무엇을 따로 정했는지(개별) · 비웠는지(없음).
+           전에는 '공통값 적용 / 개별값만' 체크박스였는데 무엇이 바뀌는지 안 보여 헷갈렸다. 누르면 줄 설정이 펼쳐진다. */
+        const 요약=jcRowSummary(rowSet);
+        const rowChip=`<span onclick="toggleJcExpanded('${tab}',${i});renderJcTaskRows('${tab}')" title="${esc(요약.title)}" style="flex:0 1 auto;min-width:0;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;font-size:11px;padding:3px 8px;border-radius:10px;border:1px solid var(--border);${요약.plain?'color:var(--text3);background:transparent':'color:var(--text);background:var(--bg3);font-weight:500'}">${esc(요약.text)}</span>`;
+        div.innerHTML=`<div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0">${badge}${typeSelect}<input type="text" class="jc-row-title" data-idx="${i}" value="${esc(val)}" placeholder="${placeholder}"></div>${rowChip}${hasError?'<span style="font-size:12px;padding:4px 8px;border-radius:4px;background:rgba(229,115,115,.2);color:#d32f2f;flex-shrink:0;font-weight:500">오류</span>':''}<button onclick="toggleJcExpanded('${tab}',${i});renderJcTaskRows('${tab}')" title="설정 펼치기" style="background:none;border:none;cursor:pointer;color:var(--text2);font-size:12px;flex-shrink:0;padding:0 4px">▼</button><button class="task-row-del" onclick="removeJcTaskRow('${tab}',${i})">✕</button>`;
         wrapper.appendChild(div);
         // 오류 메시지 인라인 표시
         if(hasError){
@@ -3472,38 +4021,25 @@ function renderJcTaskRows(tab,skipIdx){
         }
         // 설정 폼 (펼쳐진 경우)
         if(isExpanded){
+            /* 줄 상세 — 보이는 값이 그대로 들어간다 (2026-12-02 김정민님: '공통 따름 / 없음' 체크가 어렵다).
+               칸마다 실제로 들어갈 값을 태그로 보여 주고, × 로 빼고 · 검색해서 더하고 · ↺ 로 아래 공통 설정 값으로 되돌린다.
+               고치면 바로 반영된다 ([적용] 없음). 저장 꼴은 그대로: 줄 값 → 그 값, none[칸] → 비움, 없으면 공통. */
             const formDiv=document.createElement('div');
-            formDiv.style.cssText='padding:12px 12px 12px 34px;background:var(--bg2);border-top:1px solid var(--border)';
-            formDiv.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px">
-                <div><label style="font-weight:600;color:var(--text3)">담당자</label><input type="text" id="jcRowAssign_${rowKey}" value="${esc(rowSet?.assigneeName||'')}" data-account-id="${esc(rowSet?.assignee||'')}" placeholder="검색..." style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;margin-top:4px"></div>
-                <div><label style="font-weight:600;color:var(--text3)">보고자</label><input type="text" id="jcRowReporter_${rowKey}" value="${esc(rowSet?.reporterName||'')}" data-account-id="${esc(rowSet?.reporter||'')}" placeholder="검색..." style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;margin-top:4px"></div>
-                <div><label style="font-weight:600;color:var(--text3)">설명</label><textarea id="jcRowDesc_${rowKey}" placeholder="입력..." style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;margin-top:4px;resize:vertical;min-height:50px;font-size:11px">${esc(rowSet?.description||'')}</textarea></div>
-                <div style="display:flex;flex-direction:column"><label style="font-weight:600;color:var(--text3)">컴포넌트</label><input type="text" id="jcRowCompInput_${rowKey}" placeholder="추가..." style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;font-size:11px;order:0;margin-top:4px"><div id="jcRowComps_${rowKey}" class="st-label-tags" style="order:1;margin-top:4px;margin-bottom:4px;max-height:80px;overflow-y:auto"></div></div>
-                <div style="display:flex;flex-direction:column"><label style="font-weight:600;color:var(--text3)">레이블</label><input type="text" id="jcRowLabelInput_${rowKey}" placeholder="추가..." style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;font-size:11px;order:0;margin-top:4px"><div id="jcRowLabels_${rowKey}" class="st-label-tags" style="order:1;margin-top:4px;margin-bottom:4px;max-height:80px;overflow-y:auto"></div></div>
-                <div style="display:flex;flex-direction:column"><label style="font-weight:600;color:var(--text3)">와쳐</label><input type="text" id="jcRowWatcherInput_${rowKey}" placeholder="추가..." style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;font-size:11px;order:0;margin-top:4px"><div id="jcRowWatchers_${rowKey}" class="st-label-tags" style="order:1;margin-top:4px;margin-bottom:4px;max-height:80px;overflow-y:auto"></div></div>
-                <div style="display:flex;flex-direction:column"><label style="font-weight:600;color:var(--text3)">그룹 와쳐</label><input type="text" id="jcRowGroupInput_${rowKey}" placeholder="추가..." style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;font-size:11px;order:0;margin-top:4px"><div id="jcRowGroups_${rowKey}" class="st-label-tags" style="order:1;margin-top:4px;margin-bottom:4px;max-height:80px;overflow-y:auto"></div></div>
-            </div>
-            <div style="margin-top:12px;display:flex;gap:6px">
-                <button onclick="saveJcRowSettings('${tab}',${i})" class="btn btn-sm btn-primary" style="flex-shrink:0">적용</button>
-                <button onclick="toggleJcExpanded('${tab}',${i});renderJcTaskRows('${tab}')" class="btn btn-sm btn-secondary" style="flex-shrink:0">접기</button>
-            </div>`;
+            formDiv.className='jre';
+            formDiv.innerHTML=jcRowEditorHtml(tab,i,rowKey,rowSet||{})+`<div style="margin-top:10px;display:flex;gap:6px;align-items:center"><button onclick="toggleJcExpanded('${tab}',${i});renderJcTaskRows('${tab}')" class="btn btn-sm btn-secondary" style="flex-shrink:0">접기</button><span style="font-size:11px;color:var(--text3)">보이는 값이 그대로 들어갑니다 · × 로 빼기 · ↺ 는 아래 공통 설정 값으로 되돌리기</span></div>`;
             wrapper.appendChild(formDiv);
-            // 태그 렌더링
-            setTimeout(()=>{renderJcRowTags(tab,i);},0);
-        }else if(hasSettings){
-            // 설정 요약 (접혀있을 때만)
+        }else if(!요약.plain){
+            /* 접혀 있을 때 개별 값 자세히 — 칩은 줄여 보여 주니(레이블 2) 여기서는 칩에 다 안 나온 값만 적는다:
+               목록 칸의 실제 값과 설명. 담당자·보고자 이름과 '없음' 은 칩에 이미 있다. */
             const parts=[];
-            if(rowSet.assigneeName)parts.push('담당: '+rowSet.assigneeName);
-            if(rowSet.reporterName)parts.push('보고자: '+rowSet.reporterName);
+            JC_ROW_LIST_KEYS.forEach(k=>{const v=rowSet[k];if(Array.isArray(v)&&v.length)parts.push(JC_ROW_FIELD_NAME[k]+': '+(k==='watchers'?v.map(w=>보일이름(w,rowSet.watcherNames)):v).join(', '));});
             if(rowSet.description)parts.push('설명: '+rowSet.description.slice(0,20)+(rowSet.description.length>20?'…':''));
-            if(rowSet.labels?.length)parts.push('레이블: '+rowSet.labels.join(', '));
-            if(rowSet.comps?.length)parts.push('컴포넌트: '+rowSet.comps.join(', '));
-            if(rowSet.watchers?.length)parts.push('와쳐: '+rowSet.watchers.map(w=>rowSet.watcherNames?.[w]||w).join(', '));
-            if(rowSet.groups?.length)parts.push('그룹: '+rowSet.groups.join(', '));
-            const summaryDiv=document.createElement('div');
-            summaryDiv.style.cssText='font-size:12px;color:var(--text3);padding:1px 0 2px 34px';
-            summaryDiv.textContent=parts.join(' · ');
-            wrapper.appendChild(summaryDiv);
+            if(parts.length){
+                const summaryDiv=document.createElement('div');
+                summaryDiv.style.cssText='font-size:12px;color:var(--text3);padding:1px 0 2px 34px';
+                summaryDiv.textContent=parts.join(' · ');
+                wrapper.appendChild(summaryDiv);
+            }
         }
         // 미리보기 (multi 모드에서는 불필요)
         const previewDiv=document.createElement('div');
@@ -3526,8 +4062,8 @@ function renderJcTaskRows(tab,skipIdx){
         });
         list.appendChild(wrapper);
     });
-    // 펼쳐진 행 자동완성 설정
-    setupJcRowAutocomplete(tab);
+    // 펼친 줄의 검색칸 — 고르면 바로 반영
+    setupJcRowEditorAutocomplete(tab);
 }
 
 // Jira 생성 탭 행 자동완성
@@ -4036,6 +4572,14 @@ function 화면에남은번호채우기(){
 }
 
 function previewJiraCreate(){
+    // 세트 화면은 아래 미리보기가 늘 떠 있다 — 줄 목록용 미리보기를 돌리면 '생성할 티켓을 추가하세요' 가 떴다 (2026-12-02)
+    if(jcActiveTab==='new'&&jcSetModeOn()){
+        renderSetPreview();
+        const pv=document.getElementById('setPreview');
+        if(pv){pv.scrollIntoView({block:'nearest'});pv.style.transition='background .6s';pv.style.background='var(--bg3)';setTimeout(()=>{pv.style.background='';},600);}
+        showToast('미리보기를 지금 입력값으로 새로 그렸습니다.','success',2000);
+        return;
+    }
     const tree=document.getElementById('jcPreviewTree');
     tree.innerHTML='';
     const tagHtml=(items,cls)=>items.map(v=>`<span style="font-size:10px;padding:1px 5px;border-radius:3px;background:${cls};white-space:nowrap">${esc(v)}</span>`).join(' ');
@@ -4080,29 +4624,16 @@ function previewJiraCreate(){
         return html;
     };
 
-    // 개별 행 설정을 반영한 detailRow (공통값 적용 포함)
+    // 개별 행 설정을 반영한 detailRow — 값 고르기는 실제 생성과 같은 jcRowResolve
+    jcRowNormalizeAll();
     const detailRowForRow=(rowIdx,tab)=>{
         const rowKey=`${tab}_${rowIdx}`;
         const rowSet=jcRowSettings[rowKey];
-        const useCommonDefaults=rowSet?.useCommonDefaults!==false;
         let parts=[];
         if(rowSet?.description)parts.push(`<span style="font-size:10px;color:var(--text3)">설명:</span><span style="font-size:10px">${esc(rowSet.description.slice(0,30))}</span>`);
-        /* 공통값은 탭마다 다른 통에 들어 있다. 여태 탭을 받아 놓고도 늘
-           신규 탭 것만 봐서, '기존 티켓에 추가' 에서는 남의 값이 섞였다. */
-        const 기존탭=tab==='existing';
-        const 공통Comps=기존탭?jcComps:jcNewComps;
-        const 공통Labels=기존탭?jcLabels:jcNewLabels;
-        const 공통Watchers=기존탭?jcWatchers:jcNewWatchers;
-        const 공통WatcherNames=기존탭?jcWatcherNames:jcNewWatcherNames;
-        const 공통Groups=기존탭?jcGroupWatchers:jcNewGroupWatchers;
-        const useComps=useCommonDefaults?(rowSet?.comps?.length?rowSet.comps:공통Comps):(rowSet?.comps||[]);
-        const useLabels=useCommonDefaults?(rowSet?.labels?.length?rowSet.labels:공통Labels):(rowSet?.labels||[]);
-        const useWatchers=useCommonDefaults?(rowSet?.watchers?.length?rowSet.watchers:공통Watchers):(rowSet?.watchers||[]);
-        /* 이름표는 **합친다**. 줄에 적힌 이름이 먼저고 없으면 공통으로 메운다.
-           전에는 `rowSet.watcherNames || 공통` 이었는데, 빈 객체도 참이라
-           공통 이름표가 밀려났다. 그래서 번호가 그대로 찍혔다. */
-        const useWatcherNames=Object.assign({},useCommonDefaults?공통WatcherNames:{},rowSet?.watcherNames||{});
-        const useGroups=useCommonDefaults?(rowSet?.groups?.length?rowSet.groups:공통Groups):(rowSet?.groups||[]);
+        // 공통값은 탭마다 다른 통에 들어 있다 (jcCommonOf) — '기존 티켓에 추가' 에 신규 탭 값이 섞이면 안 된다
+        const v=jcRowResolve(tab,rowSet);
+        const useComps=v.comps,useLabels=v.labels,useWatchers=v.watchers,useWatcherNames=v.watcherNames,useGroups=v.groups;
         if(useComps.length)parts.push(`<span style="font-size:10px;color:var(--text3)">컴포넌트:</span>${lbl(useComps)}`);
         if(useLabels.length)parts.push(`<span style="font-size:10px;color:var(--text3)">레이블:</span>${lbl(useLabels)}`);
         if(useWatchers.length)parts.push(`<span style="font-size:10px;color:var(--text3)">와쳐:</span>${lbl(useWatchers.map(w=>보일이름(w,useWatcherNames)))}`);
@@ -4121,10 +4652,8 @@ function previewJiraCreate(){
         tree.innerHTML=row(parentType||'상위',`${esc(parentTitle)} <span style="color:var(--text3);font-weight:400;font-size:11px">${esc(parentKey)}</span>`,'existing',false,false)
             +tasks.map(t=>{
                 // 줄 설정은 원래 자리(t.oi)로 읽는다 — 빈 줄이 끼면 걸러진 순번과 어긋난다
-                const rs=jcRowSettings[`existing_${t.oi}`];
-                const useCommon=rs?.useCommonDefaults!==false;
-                const assignee=rs?.assigneeName||(useCommon?document.getElementById('jcExistingAssignee')?.value:'');
-                const reporter=rs?.reporterName||(useCommon?document.getElementById('jcExistingReporter')?.value:'');
+                const v=jcRowResolve('existing',jcRowSettings[`existing_${t.oi}`]);
+                const assignee=v.assignee.name||v.assignee.id,reporter=v.reporter.name||v.reporter.id;
                 return row(childType,esc(t.existing?`[${t.key}] ${t.name}`:t.name),t.existing?'existing':'new',true,!t.existing,assignee,reporter)+detailRowForRow(t.oi,'existing');
             }).join('')
             +detailRow();
@@ -4144,10 +4673,8 @@ function previewJiraCreate(){
         /* 신규 탭은 [KEY] 로 시작하는 줄도 그 제목으로 새로 만든다 (기존 티켓을 옮기지 않는다).
            전에는 미리보기만 '기존' 으로 보여 실제와 달랐다. */
         html+=items.map((it)=>{
-            const rs=jcRowSettings[`multi_${it.idx}`];
-            const useCommon=rs?.useCommonDefaults!==false;
-            const assignee=rs?.assigneeName||(useCommon?document.getElementById('jcNewAssignee')?.value:'');
-            const reporter=rs?.reporterName||(useCommon?document.getElementById('jcNewReporter')?.value:'');
+            const v=jcRowResolve('multi',jcRowSettings[`multi_${it.idx}`]);
+            const assignee=v.assignee.name||v.assignee.id,reporter=v.reporter.name||v.reporter.id;
             return row(it.type,esc(it.name),'new',it.type==='Sub-task',false,assignee,reporter)+detailRowForRow(it.idx,'multi');
         }).join('');
         const nc=items.length;
@@ -4207,6 +4734,8 @@ async function executeJiraCreate(){
         const successOriginIdx=new Set(),errorByOriginIdx={};
         // 이전 오류 클리어
         Object.keys(jcRowErrors).filter(k=>k.startsWith('existing_')).forEach(k=>delete jcRowErrors[k]);
+        jcRowNormalizeAll();
+        const 공통값=jcCommonOf('existing');
 
         try{
             for(let i=0;i<newTasks.length;i++){
@@ -4216,15 +4745,14 @@ async function executeJiraCreate(){
                 pf.style.width=`${((i+1)/total)*100}%`;
                 const ePri=document.getElementById('jcExistingPriority').value;
                 const rowSet=jcRowSettings[`existing_${oi}`];
-                const useCommonDefaults=rowSet?.useCommonDefaults!==false;
+                // 미리보기와 같은 jcRowResolve — '없음' 칸은 공통 값도 쓰지 않는다
+                const 값=jcRowResolve('existing',rowSet,공통값);
                 const body={fields:{project:{key:j.projectKey},summary:newTasks[i].name,issuetype:{name:childType},parent:{key:parentKey},priority:{name:ePri},description:{type:'doc',version:1,content:[{type:'paragraph',content:[{type:'text',text:'-'}]}]}}};
-                const useComps=useCommonDefaults?(rowSet?.comps?.length?rowSet.comps:jcComps):(rowSet?.comps||[]);
-                const useLabels=useCommonDefaults?(rowSet?.labels?.length?rowSet.labels:jcLabels):(rowSet?.labels||[]);
+                const useComps=값.comps,useLabels=값.labels;
                 if(useComps.length)body.fields.components=useComps.map(c=>({name:c}));
                 if(useLabels.length)body.fields.labels=useLabels;
-                if(rowSet?.assignee)body.fields.assignee={accountId:rowSet.assignee};
-                // '개별값만' 줄은 공통 보고자를 쓰지 않는다 — 미리보기와 같게
-                const reporterId=rowSet?.reporter||(useCommonDefaults?document.getElementById('jcExistingReporterId').value:'');
+                if(값.assignee.id)body.fields.assignee={accountId:값.assignee.id};
+                const reporterId=값.reporter.id;
                 if(reporterId)body.fields.reporter={accountId:reporterId};
                 if(fixVer)body.fields.fixVersions=[{name:fixVer}];
                 else if(inheritedFixVers&&inheritedFixVers.length)body.fields.fixVersions=inheritedFixVers;
@@ -4237,11 +4765,9 @@ async function executeJiraCreate(){
                 else{
                     const td=await r.json();created++;
                     successOriginIdx.add(oi);
-                    createdTickets.push({key:td.key,type:childType,summary:newTasks[i].name,assignee:rowSet?.assignee||'',assigneeName:rowSet?.assigneeName||''});
+                    createdTickets.push({key:td.key,type:childType,summary:newTasks[i].name,assignee:값.assignee.id,assigneeName:값.assignee.id?값.assignee.name:''});
                     if(useLabels.length)await ensureLabels(td.key,useLabels);
-                    const useWatchers=useCommonDefaults?(rowSet?.watchers?.length?rowSet.watchers:jcWatchers):(rowSet?.watchers||[]);
-                    const useGroups=useCommonDefaults?(rowSet?.groups?.length?rowSet.groups:jcGroupWatchers):(rowSet?.groups||[]);
-                    await applyWatchersToIssue(td.key,useWatchers,useGroups);
+                    await applyWatchersToIssue(td.key,값.watchers,값.groups);
                 }
             }
             // [KEY] 줄 = 기존 티켓을 이 상위 밑으로 옮긴다. 응답을 봐야 한다 — 4xx 도 예외 없이 돌아와 전에는 성공으로 쳤다
@@ -4303,6 +4829,8 @@ async function executeJiraCreate(){
         const nPri=document.getElementById('jcNewPriority').value;
         const successOriginIdx=new Set(),errorByOriginIdx={};
         Object.keys(jcRowErrors).filter(k=>k.startsWith('multi_')).forEach(k=>delete jcRowErrors[k]);
+        jcRowNormalizeAll();
+        const 공통값=jcCommonOf('multi');
 
         try{
             for(let i=0;i<names.length;i++){
@@ -4312,18 +4840,16 @@ async function executeJiraCreate(){
                 pt.textContent=`생성 중... (${i+1}/${total}) - [${type}] ${names[i]}`;
                 pf.style.width=`${((i+1)/total)*100}%`;
                 const rowSet=jcRowSettings[`multi_${oi}`];
-                const useCommonDefaults=rowSet?.useCommonDefaults!==false;
-                const useComps=useCommonDefaults?(rowSet?.comps?.length?rowSet.comps:jcNewComps):(rowSet?.comps||[]);
-                const useLabels=useCommonDefaults?(rowSet?.labels?.length?rowSet.labels:jcNewLabels):(rowSet?.labels||[]);
+                // 미리보기와 같은 jcRowResolve — '없음' 칸은 공통 담당자·보고자·목록도 쓰지 않는다
+                const 값=jcRowResolve('multi',rowSet,공통값);
+                const useComps=값.comps,useLabels=값.labels;
                 const useDesc=rowSet?.description||'-';
                 const body={fields:{project:{key:j.projectKey},summary:names[i],issuetype:{name:type},priority:{name:nPri},fixVersions:[{name:fixVer}],description:{type:'doc',version:1,content:[{type:'paragraph',content:[{type:'text',text:useDesc}]}]}}};
                 if(useComps.length)body.fields.components=useComps.map(c=>({name:c}));
                 if(useLabels.length)body.fields.labels=useLabels;
-                // '개별값만' 줄은 공통 담당자·보고자를 쓰지 않는다 — 미리보기와 같게
-                const 공통담당=document.getElementById('jcNewAssignee').dataset.accountId||'';
-                const useAssignee=rowSet?.assignee||(useCommonDefaults?공통담당:'');
+                const useAssignee=값.assignee.id;
                 if(useAssignee)body.fields.assignee={accountId:useAssignee};
-                const reporterId=rowSet?.reporter||(useCommonDefaults?document.getElementById('jcNewReporterId').value:'');
+                const reporterId=값.reporter.id;
                 if(reporterId)body.fields.reporter={accountId:reporterId};
                 if(type==='Sub-task'&&parentKey)body.fields.parent={key:parentKey};
                 const r=await jiraFetch('/rest/api/3/issue',{method:'POST',body:JSON.stringify(body)});
@@ -4335,11 +4861,9 @@ async function executeJiraCreate(){
                 else{
                     const td=await r.json();created++;
                     if(oi!==undefined)successOriginIdx.add(oi);
-                    createdTickets.push({key:td.key,type,summary:names[i],assignee:useAssignee,assigneeName:rowSet?.assignee?(rowSet.assigneeName||''):(useAssignee?document.getElementById('jcNewAssignee').value:'')});
+                    createdTickets.push({key:td.key,type,summary:names[i],assignee:useAssignee,assigneeName:useAssignee?값.assignee.name:''});
                     if(useLabels.length)await ensureLabels(td.key,useLabels);
-                    const useWatchers=useCommonDefaults?(rowSet?.watchers?.length?rowSet.watchers:jcNewWatchers):(rowSet?.watchers||[]);
-                    const useGroups=useCommonDefaults?(rowSet?.groups?.length?rowSet.groups:jcNewGroupWatchers):(rowSet?.groups||[]);
-                    await applyWatchersToIssue(td.key,useWatchers,useGroups);
+                    await applyWatchersToIssue(td.key,값.watchers,값.groups);
                 }
             }
         }catch(e){errors.push(`생성 중 오류: ${e.message}`);}
@@ -4576,7 +5100,7 @@ async function applyBulkMatch(){
 // ==========================================
 let presets=JSON.parse(localStorage.getItem('jiraPresets')||'[]');
 let presetEditIdx=-1; // -1 = new
-let presetEditData={issueType:'',assignee:'',assigneeName:'',reporter:'',reporterName:'',component:[],labels:[],watcher:[],watcherNames:{},watcherGroup:[],subtasks:[]};
+let presetEditData={category:'',kind:'',setItems:[],setTitle:'',issueType:'',assignee:'',assigneeName:'',reporter:'',reporterName:'',component:[],labels:[],watcher:[],watcherNames:{},watcherGroup:[],subtasks:[]};
 let presetAcInit=false;
 
 /* 지운 표 — 지우거나 이름을 바꿔서 없어진 프리셋 이름과 그 시각.
@@ -4614,33 +5138,126 @@ async function syncPresetsToServer(){
     }
 }
 
-function renderPresetList(){
-    const el=document.getElementById('presetList');
-    const cnt=document.getElementById('presetListCount');
-    if(!presets.length){el.innerHTML='<div class="preset-card-empty">등록된 프리셋이 없습니다. <strong>+ 새 프리셋</strong> 버튼으로 추가하세요.</div>';if(cnt)cnt.textContent='';return;}
-    if(cnt)cnt.textContent=`(${presets.length}건)`;
-    /* 카드 앞 유형 아이콘(이모지)은 뺐다 — 화면 색과 안 맞고, 바로 옆 유형 배지와 같은 말이다 */
-    el.innerHTML=presets.map((p,i)=>{
-        const meta=[];
-        if(p.assigneeName)meta.push(`<span class="pc-meta-tag">담당 ${esc(p.assigneeName)}</span>`);
-        if(p.subtasks?.length)meta.push(`<span class="pc-meta-tag">하위 ${p.subtasks.length}</span>`);
-        if(p.labels?.length)meta.push(`<span class="pc-meta-tag">레이블 ${p.labels.length}개</span>`);
-        if(p.watcherGroup?.length)meta.push(`<span class="pc-meta-tag">그룹 ${p.watcherGroup.length}개</span>`);
-        if(p.component?.length)meta.push(`<span class="pc-meta-tag">컴포넌트 ${p.component.length}개</span>`);
-        const metaHtml=meta.length?meta.join(''):'<span class="pc-meta-tag" style="opacity:.5">설정 없음</span>';
-        const typeBadge=p.issueType?`<span class="pc-type">${esc(p.issueType)}</span>`:'';
-        return `<div class="preset-card">
+/* 프리셋 목록.
+   전에는 카드마다 '담당 김정민 · 하위 5 · 레이블 1개' 처럼 개수만 보여서 다 똑같아
+   보였고, 25개가 한 줄로 길게 늘어서 아무도 안 썼다. 이제는
+   - 위에 찾기 + 종류 칩(전체/세트/일반/부서)
+   - 분류(category, 없으면 이름 앞부분)로 묶고 묶음은 접을 수 있다(접힘은 이 브라우저에 기억)
+   - 카드에는 실제 값(담당·컴포넌트·레이블·와쳐·그룹·하위 이름(담당))과 빠진 것 경고
+   카드의 버튼은 언제나 presets 안의 진짜 자리(i)를 쓴다 — 걸러 낸 목록의 자리가 아니다. */
+let presetListFilter={q:'',kind:'all'};
+const PRESET_ETC='기타';
+// 이름 → {cat, rest}: ' - ' 앞, 없으면 '_' 앞, 없으면 '-' 앞. 셋 다 없으면 '기타'
+function derivePresetCategory(name){
+    const n=String(name||'').trim();
+    for(const sep of [' - ','_','-']){const k=n.indexOf(sep);if(k>0){const cat=n.slice(0,k).trim(),rest=n.slice(k+sep.length).trim();if(cat)return{cat,rest:rest||n};}}
+    return{cat:PRESET_ETC,rest:n};
+}
+// 프리셋의 분류와 묶음 안에서 보일 제목. 직접 적은 분류가 이름 앞부분과 같으면 남은 말만, 다르면 이름 전체
+function presetCategoryOf(p){
+    const d=derivePresetCategory(p&&p.name);
+    const own=String((p&&p.category)||'').trim();
+    if(!own)return d;
+    return{cat:own,rest:d.cat===own?d.rest:String(p.name||'')};
+}
+function presetKindOf(p){return p.kind==='set'?'set':p.issueType==='Sub-task'?'dept':'normal';}
+const _plSubs=p=>(p.subtasks||[]).map(s=>typeof s==='string'?{name:s}:(s||{}));
+const _plWatcherNames=(ids,map)=>(ids||[]).map(id=>(map||{})[id]||id);
+function presetSearchText(p){
+    const subs=_plSubs(p);
+    const parts=[p.name,presetCategoryOf(p).cat,p.setTitle,...(p.setItems||[]),p.assigneeName,p.reporterName,..._plWatcherNames(p.watcher,p.watcherNames),...(p.labels||[]),...(p.component||[]),...(p.watcherGroup||[])];
+    subs.forEach(s=>{parts.push(s.name,s.assigneeName,...(Array.isArray(s.labels)?s.labels:[]),..._plWatcherNames(Array.isArray(s.watchers)?s.watchers:[],{...(p.watcherNames||{}),...(s.watcherNames||{})}));});
+    return parts.filter(Boolean).join('\n').toLowerCase();
+}
+function presetWarnings(p){
+    const subs=_plSubs(p);const w=[];
+    const has=a=>Array.isArray(a)&&a.length>0;
+    const empty=!p.assignee&&!has(p.component)&&!has(p.labels)&&!subs.length;
+    if(!p.issueType)w.push('유형 없음');
+    if(empty){w.push('비어 있음');return w;}
+    if(!p.assignee)w.push('담당자 미지정');
+    if(!has(p.labels)&&!subs.some(s=>has(s.labels)))w.push('레이블 없음');
+    if(!has(p.watcherGroup)&&!subs.some(s=>has(s.groups)))w.push('그룹 와쳐 없음');
+    if(subs.some(s=>s.assigneeName&&!s.assignee))w.push('하위 담당자 목록에서 안 고름');
+    return w;
+}
+function _plCollapsed(){try{return JSON.parse(localStorage.getItem('presetGroupCollapsed')||'{}')||{};}catch(e){return{};}}
+function togglePresetGroup(cat){
+    const m=_plCollapsed();if(m[cat])delete m[cat];else m[cat]=1;
+    try{localStorage.setItem('presetGroupCollapsed',JSON.stringify(m));}catch(e){}
+    renderPresetList();
+}
+function setPresetKindFilter(k){presetListFilter.kind=k;renderPresetList();}
+function _plDate(ms){if(!ms)return'';const d=new Date(ms);if(isNaN(d))return'';const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;}
+function renderPresetCard(p,i,title){
+    const subs=_plSubs(p);
+    const sep='<span class="sep">·</span>';
+    const kindBadge=p.kind==='set'?'<span class="pc-type pc-set">세트</span>':'';
+    const typeBadge=p.issueType?`<span class="pc-type">${esc(p.issueType)}</span>`:'';
+    const dt=_plDate(p.updatedAt);
+    const upd=dt?`<span class="pc-upd">수정 ${dt}${p.updatedBy?' · '+esc(p.updatedBy):''}</span>`:(p.updatedBy?`<span class="pc-upd">${esc(p.updatedBy)}</span>`:'');
+    const few=arr=>arr.length>2?`${arr.slice(0,2).join(', ')} 외 ${arr.length-2}`:arr.join(', ');
+    const fields=[];
+    const fld=(k,arr)=>{if(arr.length)fields.push({k,v:few(arr),full:arr.join(', ')});};
+    if(p.assigneeName||p.assignee)fields.push({k:'담당',v:p.assigneeName||p.assignee,full:p.assigneeName||p.assignee});
+    fld('컴포넌트',p.component||[]);
+    fld('레이블',p.labels||[]);
+    fld('와쳐',_plWatcherNames(p.watcher,p.watcherNames));
+    fld('그룹',p.watcherGroup||[]);
+    const line2=fields.length?`<div class="pc-line" title="${esc(fields.map(f=>f.k+' '+f.full).join(' · '))}">${fields.map(f=>`<span class="k">${f.k}</span> <b>${esc(f.v)}</b>`).join(sep)}</div>`:'';
+    const subTxt=subs.map(s=>(s.name||'')+(s.assigneeName?`(${s.assigneeName})`:''));
+    const line3=subs.length?`<div class="pc-line" title="${esc(subTxt.join(' · '))}"><span class="k">하위 ${subs.length}</span> ${subTxt.map(t=>esc(t)).join(sep)}</div>`:'';
+    let setLine='';
+    if(p.kind==='set'){
+        const items=p.setItems||[];
+        const full=`세트 제목 ${p.setTitle||''}`+(items.length?` · 항목 ${items.join(', ')}`:'');
+        setLine=`<div class="pc-line" title="${esc(full)}"><span class="k">세트 제목</span> <b>${esc(p.setTitle||'-')}</b>${items.length?`${sep}<span class="k">항목</span> ${esc(items.join(', '))}`:''}</div>`;
+    }
+    const warns=presetWarnings(p);
+    const warnHtml=warns.length?`<div class="pc-warns">${warns.map(w=>`<span class="pc-warn">${esc(w)}</span>`).join('')}</div>`:'';
+    return `<div class="preset-card pc2">
             <div class="pc-info">
-                <div class="pc-name">${esc(p.name)} ${typeBadge}</div>
-                <div class="pc-meta">${metaHtml}</div>
+                <div class="pc-line1"><span class="pc-name" title="${esc(p.name)}">${esc(title)}</span>${kindBadge}${typeBadge}${upd}</div>
+                ${setLine}${line2}${line3}${warnHtml}
             </div>
             <div class="pc-actions">
                 <button class="pc-btn" onclick="openPresetEditor(${i})">편집</button>
-                <button class="pc-btn pc-btn-del" onclick="deletePreset(${i})">삭제</button>
+                <button class="pc-btn" onclick="duplicatePreset(${i})" title="이 프리셋을 본떠 새 프리셋 만들기">복제</button>
+                <details class="pc-more"><summary class="pc-btn" title="더 보기">⋯</summary><div class="pc-menu"><button onclick="this.closest('details').open=false;deletePreset(${i})">삭제</button></div></details>
             </div>
+        </div>`;
+}
+function renderPresetList(){
+    const el=document.getElementById('presetList');
+    const cnt=document.getElementById('presetListCount');
+    const chips=document.getElementById('presetKindChips');
+    if(!el)return;
+    const terms=String(presetListFilter.q||'').toLowerCase().split(/\s+/).filter(Boolean);
+    const all=presets.map((p,i)=>({p,i})).filter(x=>x.p&&typeof x.p==='object');
+    const matched=terms.length?all.filter(x=>{const t=presetSearchText(x.p);return terms.every(q=>t.includes(q));}):all;
+    const n={all:matched.length,set:0,normal:0,dept:0};
+    matched.forEach(x=>n[presetKindOf(x.p)]++);
+    if(chips)chips.innerHTML=[['all','전체'],['set','세트'],['normal','일반'],['dept','부서']].map(([k,l])=>`<button class="pl-chip${presetListFilter.kind===k?' on':''}" onclick="setPresetKindFilter('${k}')">${l}<span class="n">${n[k]}</span></button>`).join('');
+    if(!presets.length){el.innerHTML='<div class="preset-card-empty">등록된 프리셋이 없습니다. <strong>+ 새 프리셋</strong> 버튼으로 추가하세요.</div>';if(cnt)cnt.textContent='';return;}
+    const shown=presetListFilter.kind==='all'?matched:matched.filter(x=>presetKindOf(x.p)===presetListFilter.kind);
+    if(cnt)cnt.textContent=shown.length===presets.length?`(${presets.length}건)`:`(${shown.length} / ${presets.length}건)`;
+    if(!shown.length){el.innerHTML='<div class="preset-card-empty">조건에 맞는 프리셋이 없습니다.</div>';return;}
+    const groups=new Map();
+    shown.forEach(x=>{const c=presetCategoryOf(x.p);if(!groups.has(c.cat))groups.set(c.cat,[]);groups.get(c.cat).push({...x,title:c.rest||x.p.name});});
+    const cats=[...groups.keys()].sort((a,b)=>a===PRESET_ETC?1:b===PRESET_ETC?-1:a.localeCompare(b,'ko'));
+    const collapsed=_plCollapsed();
+    const searching=terms.length>0; // 찾는 중에는 접힌 묶음도 펼쳐 보인다
+    el.innerHTML=cats.map(cat=>{
+        const list=groups.get(cat).sort((a,b)=>String(a.p.name||'').localeCompare(String(b.p.name||''),'ko'));
+        const closed=!searching&&!!collapsed[cat];
+        return `<div class="pl-group${closed?' collapsed':''}">
+            <button class="pl-group-head" data-cat="${esc(cat)}" onclick="togglePresetGroup(this.dataset.cat)"><span class="chev">▾</span>${esc(cat)} <span class="n">${list.length}</span></button>
+            <div class="pl-group-body">${list.map(x=>renderPresetCard(x.p,x.i,x.title)).join('')}</div>
         </div>`;
     }).join('');
 }
+// ⋯ 메뉴: 바깥을 누르면 닫는다
+document.addEventListener('click',e=>{document.querySelectorAll('#presetList details.pc-more[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});
 
 function populatePresetDropdowns(){
     ['jcExistingPreset','jcNewPreset'].forEach(id=>{
@@ -4648,7 +5265,7 @@ function populatePresetDropdowns(){
         if(!sel)return;
         const val=sel.value;
         sel.innerHTML='<option value="">프리셋...</option>';
-        presets.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.name;sel.appendChild(o);});
+        presets.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(p.kind==='set'?'[세트] ':'')+p.name;sel.appendChild(o);});
         sel.value=val;
     });
 }
@@ -4663,24 +5280,39 @@ function populatePresetDropdowns(){
    것이 있으면 그쪽이 먼저다 — 더 좁은 데 적힌 것이 더 또렷한 뜻이다. */
 function 프리셋줄설정(p,s){
     const 줄=(typeof s==='object'&&s)||{};
-    const 골라=(가까운,먼것)=>((가까운&&가까운.length)?[...가까운]:[...(먼것||[])]);
-    return {
+    /* 하위에 칸이 있으면 그 값(빈 목록이면 '없음'), 칸이 없으면 상위 값 (2026-12-02 — 전에는 빈 목록도 상위를 따라
+       BP · 스킬처럼 '와쳐 없음' 을 나타낼 수 없었다. 기존 프리셋 하위는 칸이 없어 그대로 상위를 따른다) */
+    /* 줄 설정에서 빈 목록은 '공통 따름' 이다 (jcRowList). 그래서 하위에 일부러 비운 칸([])은 빈 목록이 아니라
+       none[칸]=true('없음')로 옮긴다 — 안 그러면 '와쳐 없음' 하위가 공통 와쳐를 물려받는다. */
+    const none={};
+    const 골라=(키,가까운,먼것)=>{
+        if(Array.isArray(가까운)){if(!가까운.length){none[키]=true;return [];}return [...가까운];}
+        return [...(먼것||[])];
+    };
+    const out={
         assignee:줄.assignee||p.assignee||'',
         assigneeName:줄.assigneeName||p.assigneeName||'',
         reporter:줄.reporter||p.reporter||'',
         reporterName:줄.reporterName||p.reporterName||'',
         description:줄.description||'',
-        comps:골라(줄.comps,p.component),
-        labels:골라(줄.labels,p.labels),
-        watchers:골라(줄.watchers,p.watcher),
+        comps:골라('comps',줄.comps,p.component),
+        labels:골라('labels',줄.labels,p.labels),
+        watchers:골라('watchers',줄.watchers,p.watcher),
         watcherNames:{...(p.watcherNames||{}),...(줄.watcherNames||{})},
-        groups:골라(줄.groups,p.watcherGroup),
+        groups:골라('groups',줄.groups,p.watcherGroup),
     };
+    if(Object.keys(none).length)out.none=none;   // 없을 때는 칸을 두지 않는다 (봇 lib presetRowSettings 와 같은 꼴)
+    return out;
 }
 
 function applyPreset(tab){
     const selId=tab==='existing'?'jcExistingPreset':'jcNewPreset';
     const idx=parseInt(document.getElementById(selId).value);
+    // 신규 탭: 세트 프리셋이면 줄로 펼치지 않고 세트 화면으로. 다른 것을 고르면 세트는 풀린다
+    if(tab!=='existing'){
+        if(!isNaN(idx)&&presets[idx]&&presets[idx].kind==='set'){pickJcSetPreset(idx);return;}
+        if(jcSetModeOn())exitJcSetMode();
+    }
     if(isNaN(idx)||!presets[idx])return;
     const p=presets[idx];
 
@@ -4766,36 +5398,73 @@ function removePresetSubtask(i){
     presetEditData.subtasks.splice(i,1);
     renderPresetSubtasks();
 }
+function onPresetKindChange(){
+    const set=document.getElementById('presetKind')?.value==='set';
+    ['presetSetTitleGroup','presetSetItemsGroup'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=set?'':'none';});
+}
+// 칸 값 → 화면 글: 칸 없음 = '' (상위 따름), 빈 목록 = '-' (없음)
+const _peListText=v=>Array.isArray(v)?(v.length?v.join(', '):'-'):'';
+function peSetList(i,key,val){
+    const s=presetEditData.subtasks[i];const t=String(val||'').trim();
+    if(!t)delete s[key];else if(t==='-')s[key]=[];else s[key]=t.split(',').map(x=>x.trim()).filter(Boolean);
+}
+function peWatcherMode(i,mode){const s=presetEditData.subtasks[i];if(mode==='inherit')delete s.watchers;else s.watchers=[];renderPresetSubtasks();}
+function peRemoveWatcher(i,id){const s=presetEditData.subtasks[i];s.watchers=(s.watchers||[]).filter(x=>x!==id);renderPresetSubtasks();}
 function renderPresetSubtasks(){
     const list=document.getElementById('presetSubtaskList');
     if(!presetEditData.subtasks.length){
         list.innerHTML='<div class="empty-state">+ 추가 버튼으로 <strong>하위 태스크</strong>를 등록하여<br>프로세스를 가속화하세요.</div>';
         return;
     }
-    list.innerHTML=presetEditData.subtasks.map((s,i)=>{
-        const name=typeof s==='string'?s:s.name;
-        const aName=typeof s==='object'?s.assigneeName||'':'';
-        return `<div class="task-row" style="gap:4px"><span class="task-row-badge">${i+1}</span><input type="text" value="${esc(name)}" oninput="presetEditData.subtasks[${i}].name=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();addPresetSubtask()}" placeholder="하위 태스크 제목..." style="flex:1"><input type="text" value="${esc(aName)}" id="presetSubAssign_${i}" placeholder="담당자..." style="width:100px;flex-shrink:0;font-size:12px"><button class="task-row-del" onclick="removePresetSubtask(${i})">✕</button></div>`;
+    presetEditData.subtasks=presetEditData.subtasks.map(s=>typeof s==='string'?{name:s,assignee:'',assigneeName:''}:s);
+    const cell=(i,key,ph)=>`<input type="text" value="${esc(_peListText(presetEditData.subtasks[i][key]))}" placeholder="${ph}" title="비우면 상위 따름 · - 는 없음" onchange="peSetList(${i},'${key}',this.value)">`;
+    list.innerHTML=`<div class="pe-sub-row pe-sub-cols"><span></span><span>하위 이름</span><span>담당자</span><span>컴포넌트</span><span>레이블</span><span>와쳐</span><span>그룹 와쳐</span><span></span></div>`+presetEditData.subtasks.map((s,i)=>{
+        const w=Array.isArray(s.watchers)
+            ?(s.watchers.length?s.watchers.map(id=>`<span class="sp-tag">${esc((s.watcherNames||{})[id]||(presetEditData.watcherNames||{})[id]||id)}<b onclick="peRemoveWatcher(${i},'${esc(id)}')">×</b></span>`).join(''):'<span class="pe-note">없음</span>')+` <a href="#" class="pe-link" onclick="peWatcherMode(${i},'inherit');return false">상위 따름</a>`
+            :`<span class="pe-note">상위 따름</span> <a href="#" class="pe-link" onclick="peWatcherMode(${i},'none');return false">없음</a>`;
+        return `<div class="pe-sub-row">
+            <span class="task-row-badge">${i+1}</span>
+            <input type="text" value="${esc(s.name||'')}" oninput="presetEditData.subtasks[${i}].name=this.value" placeholder="하위 태스크 제목...">
+            <input type="text" value="${esc(s.assigneeName||'')}" id="presetSubAssign_${i}" placeholder="담당자 (비우면 상위)">
+            ${cell(i,'comps','상위 따름')}
+            ${cell(i,'labels','상위 따름')}
+            <div><div class="sp-tags">${w}</div><input type="text" id="presetSubWatcher_${i}" placeholder="와쳐 추가 (검색)"></div>
+            ${cell(i,'groups','상위 따름')}
+            <button class="task-row-remove" onclick="removePresetSubtask(${i})" title="삭제" style="background:none;border:none;color:var(--text3);cursor:pointer">✕</button>
+        </div>`;
     }).join('');
-    // subtask 담당자 autocomplete
     setTimeout(()=>{
         presetEditData.subtasks.forEach((s,i)=>{
-            const input=document.getElementById('presetSubAssign_'+i);
-            if(!input||input._acInit)return;input._acInit=true;
-            makeAutocomplete(input,jcUserSearch,(val,label)=>{
-                presetEditData.subtasks[i].assignee=val;
-                presetEditData.subtasks[i].assigneeName=label;
-            });
+            const a=document.getElementById('presetSubAssign_'+i);
+            if(a&&!a._acInit){a._acInit=true;
+                a.addEventListener('input',()=>{const x=presetEditData.subtasks[i];x.assigneeName=a.value;if(!a.value.trim()){x.assignee='';x.assigneeName='';}else x.assignee='';});
+                makeAutocomplete(a,jcUserSearch,(val,label)=>{const x=presetEditData.subtasks[i];x.assignee=val;x.assigneeName=label;});}
+            const w=document.getElementById('presetSubWatcher_'+i);
+            if(w&&!w._acInit){w._acInit=true;
+                makeAutocomplete(w,jcUserSearch,(val,label)=>{const x=presetEditData.subtasks[i];x.watchers=Array.isArray(x.watchers)?x.watchers:[];x.watcherNames=x.watcherNames||{};if(!x.watchers.includes(val))x.watchers.push(val);x.watcherNames[val]=label;setTimeout(renderPresetSubtasks,0);return false;});}
         });
     },50);
 }
-function openPresetEditor(idx){
+/* 복제: idx 의 프리셋을 본뜬 '새' 프리셋으로 편집기를 연다 (저장하면 새로 생김) */
+function duplicatePreset(idx){openPresetEditor(idx,{copy:true});}
+function openPresetEditor(idx,opts){
     try{
-        presetEditIdx=typeof idx==='number'?idx:-1;
-        const p=presetEditIdx>=0?presets[presetEditIdx]:{name:'',issueType:'',assignee:'',assigneeName:'',reporter:'',reporterName:'',component:[],labels:[],watcher:[],watcherNames:{},watcherGroup:[],subtasks:[]};
-        presetEditData={issueType:p.issueType||'',assignee:p.assignee||'',assigneeName:p.assigneeName||'',reporter:p.reporter||'',reporterName:p.reporterName||'',component:[...(p.component||[])],labels:[...(p.labels||[])],watcher:[...(p.watcher||[])],watcherNames:{...(p.watcherNames||{})},watcherGroup:[...(p.watcherGroup||[])],subtasks:(p.subtasks||[]).map(s=>typeof s==='string'?{name:s,assignee:'',assigneeName:''}:{...s})};
-        const t=document.getElementById('presetEditTitle');if(t)t.textContent=presetEditIdx>=0?'프리셋 편집':'프리셋 추가';
+        const copy=!!(opts&&opts.copy)&&typeof idx==='number'&&!!presets[idx];
+        presetEditIdx=typeof idx==='number'&&!copy?idx:-1;
+        const src=typeof idx==='number'&&presets[idx]?presets[idx]:null;
+        /* 하위의 목록 칸(와쳐·컴포넌트 등)까지 통째로 베낀다 — 얕게 베끼면 편집 중 고친 것이
+           저장 안 해도 원본(복제면 베낀 대상)에 묻는다 */
+        const p=src&&(copy||presetEditIdx>=0)?JSON.parse(JSON.stringify(src)):{name:'',issueType:'',assignee:'',assigneeName:'',reporter:'',reporterName:'',component:[],labels:[],watcher:[],watcherNames:{},watcherGroup:[],subtasks:[]};
+        if(copy)p.name=(p.name||'')+' (복사)';
+        presetEditData={category:p.category||'',kind:p.kind||'',setItems:[...(p.setItems||[])],setTitle:p.setTitle||'',issueType:p.issueType||'',assignee:p.assignee||'',assigneeName:p.assigneeName||'',reporter:p.reporter||'',reporterName:p.reporterName||'',component:[...(p.component||[])],labels:[...(p.labels||[])],watcher:[...(p.watcher||[])],watcherNames:{...(p.watcherNames||{})},watcherGroup:[...(p.watcherGroup||[])],subtasks:(p.subtasks||[]).map(s=>typeof s==='string'?{name:s,assignee:'',assigneeName:''}:{...s})};
+        const t=document.getElementById('presetEditTitle');if(t)t.textContent=presetEditIdx>=0?'프리셋 편집':copy?'프리셋 복제':'프리셋 추가';
         const n=document.getElementById('presetName');if(n)n.value=p.name||'';
+        const pc=document.getElementById('presetCategory');if(pc)pc.value=presetEditData.category;
+        const pcl=document.getElementById('presetCategoryList');if(pcl)pcl.innerHTML=[...new Set(presets.filter(x=>x&&typeof x==='object').map(x=>presetCategoryOf(x).cat).filter(c=>c&&c!==PRESET_ETC))].sort((a,b)=>a.localeCompare(b,'ko')).map(c=>`<option value="${esc(c)}"></option>`).join('');
+        const stt=document.getElementById('presetSetTitle');if(stt)stt.value=p.setTitle||'';
+        const pk=document.getElementById('presetKind');if(pk)pk.value=p.kind||'';
+        const psi=document.getElementById('presetSetItems');if(psi)psi.value=(p.setItems||[]).join('\n');
+        onPresetKindChange();
         const it=document.getElementById('presetIssueType');if(it)it.value=presetEditData.issueType;
         const a=document.getElementById('presetAssignee');if(a)a.value=presetEditData.assigneeName;
         const r=document.getElementById('presetReporter');if(r)r.value=presetEditData.reporterName;
@@ -4860,6 +5529,20 @@ async function savePreset(){
         if(dupIdx>=0&&!await confirmAsync(`"${name}" 프리셋이 이미 있습니다. 덮어쓸까요?`))return;
         const it=document.getElementById('presetIssueType');
         presetEditData.issueType=it?it.value:'';
+        // 분류: 비우면 칸을 아예 빼서 이름 앞부분으로 묶이게 한다
+        const cat=(document.getElementById('presetCategory')?.value||'').trim();
+        if(cat)presetEditData.category=cat;else delete presetEditData.category;
+        presetEditData.kind=document.getElementById('presetKind')?.value==='set'?'set':'';
+        const stt=document.getElementById('presetSetTitle');presetEditData.setTitle=stt?stt.value.trim():'';
+        presetEditData.setItems=(document.getElementById('presetSetItems')?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+        if(presetEditData.kind==='set'){
+            if(!presetEditData.setTitle){showToast('세트 제목 틀을 적어 주세요.','error');return;}
+            if(presetEditData.setItems.length>1&&!/\{(항목|이름|종류)\}/.test(presetEditData.setTitle)){showToast('항목이 여럿이면 세트 제목 틀에 {항목} 이 있어야 합니다.','error');return;}
+            if(!(presetEditData.subtasks||[]).length){showToast('세트에는 하위가 하나 이상 있어야 합니다.','error');return;}
+        }else{delete presetEditData.kind;}
+        // 하위 담당자: 이름만 적고 목록에서 고르지 않은 것은 받지 않는다
+        const badSub=(presetEditData.subtasks||[]).find(x=>x&&typeof x==='object'&&x.assigneeName&&!x.assignee);
+        if(badSub){showToast(`하위 "${badSub.name}" 의 담당자를 목록에서 골라 주세요.`,'error');return;}
         presetEditData.subtasks=presetEditData.subtasks.filter(s=>typeof s==='string'?s.trim():(s.name&&s.name.trim()));
         const p={name,...presetEditData,updatedAt:Date.now()};
         // 이름을 바꿨으면 옛 이름은 지운 것으로 적는다 — 안 그러면 서버의 옛 사본이 되살아난다
@@ -4963,9 +5646,13 @@ function captureJcCreationContext(tab,extra={}){
     const labels=isNew?jcNewLabels:jcLabels;
     // 행 단위 설정 포함된 subtask 수집
     const rowKeys=Object.keys(jcRowSettings).filter(k=>k.startsWith((tab==='multi'?'multi':isNew?'new':'existing')+'_'));
+    /* 프리셋 하위 목록 칸: 칸이 없으면 상위(=지금 공통 값)를 따르고, 빈 목록([])은 '없음' 이다 (프리셋줄설정).
+       줄 설정은 빈 목록이 '공통 따름' 이라 그대로 옮기면 뜻이 뒤집힌다 — 따르는 칸은 빼고, 없음 칸만 [] 로 적는다. */
     const subtasks=(extra.subtasks||[]).map((name,i)=>{
-        const rs=extra.rowSettings?.[i]||{};
-        return{name,assignee:rs.assignee||'',assigneeName:rs.assigneeName||'',description:rs.description||'',labels:[...(rs.labels||[])],comps:[...(rs.comps||[])],watchers:[...(rs.watchers||[])],watcherNames:{...(rs.watcherNames||{})},groups:[...(rs.groups||[])]};
+        const rs=jcRowNormalize(extra.rowSettings?.[i])||{};
+        const sub={name,assignee:rs.assignee||'',assigneeName:rs.assigneeName||'',description:rs.description||'',watcherNames:{...(rs.watcherNames||{})}};
+        JC_ROW_LIST_KEYS.forEach(k=>{const v=rs[k];if(Array.isArray(v)&&v.length)sub[k]=[...v];else if(rs.none?.[k])sub[k]=[];});
+        return sub;
     });
     _lastCreationContext={
         source:tab,
@@ -5666,36 +6353,31 @@ function renderCloneEditUI(){
         const titleInput=document.createElement('input');titleInput.type='text';titleInput.value=r.summary;titleInput.title='제목';
         if(r.isParent){
             titleInput.addEventListener('change',function(){
-                const oldSummary=cloneEditRows[i].summary;const newSummary=this.value;
-                // 공통 접두사 찾기: 서브태스크와 에픽이 공유하는 부분
-                // 에픽: "[M32] 신규 클래스 총사(캐논) - 데이터" → 서브태스크: "[M32] 신규 클래스 총사(캐논) - 코스튬"
-                // 공통: "[M32] 신규 클래스 총사(캐논)"
-                // 방법: 에픽 제목과 첫 서브태스크에서 가장 긴 공통 접두사 사용
-                let oldBase=oldSummary;
-                const firstChild=cloneEditRows.find(cr=>!cr.isParent);
-                if(firstChild){
-                    // 두 문자열의 공통 접두사 찾기
-                    let common='';
-                    for(let k=0;k<Math.min(oldSummary.length,firstChild.summary.length);k++){
-                        if(oldSummary[k]===firstChild.summary[k])common+=oldSummary[k];else break;
+                const me=cloneEditRows[i];
+                const oldSummary=me.summary;const newSummary=this.value;
+                me.summary=newSummary;me._titleEdited=true;
+                /* 이 상위의 하위만 같이 고친다. 전에는 목록 맨 첫 하위(다른 상위의 것일 수 있음)로 공통 앞부분을 잡고
+                   목록의 모든 하위에서 바꿔서, 여러 상위를 복제할 때 상위 제목을 고칠 때마다 공통 앞부분
+                   ('[M47] 신규 격전지 몬스터 -')이 고친 제목으로 바뀌어 모든 하위 제목에 이름이 줄줄이 붙었다 (2026-12-02).
+                   상위 '[M32] 총사 - 데이터' · 하위 '[M32] 총사 - 코스튬' 처럼 상위에 꼬리가 붙은 경우도 그대로 따라간다. */
+                const kids=cloneEditRows.filter(cr=>!cr.isParent&&cr._parentSrcKey===me._srcKey);
+                const setKid=(cr,after)=>{if(after!==cr.summary){cr.summary=after;cr._titleEdited=true;}};   // 함께 바뀐 하위도 사람이 고친 것으로 — 버전을 바꿔도 되돌리지 않게
+                if(oldSummary!==newSummary&&oldSummary){
+                    // ① 상위 제목 그대로로 시작하는 하위 ('… - Apostle_Archer(원거리) - 이펙트') — 그 부분만 새 제목으로
+                    const rest=kids.filter(cr=>{const s=cr.summary||'';if(s.startsWith(oldSummary)){setKid(cr,newSummary+s.slice(oldSummary.length));return false;}return true;});
+                    // ② 상위에 꼬리가 붙은 경우 (상위 '… 총사 - 데이터' · 하위 '… 총사 - 코스튬') — 함께 쓰는 앞부분을 바꾼다.
+                    //    새 제목에도 같은 꼬리가 있어야 새 앞부분을 알 수 있다 — 모르면 하위는 손대지 않는다
+                    if(rest.length){
+                        let oldBase=oldSummary;
+                        rest.forEach(cr=>{let k=0;const s=cr.summary||'';while(k<oldBase.length&&k<s.length&&oldBase[k]===s[k])k++;oldBase=oldBase.slice(0,k);});
+                        oldBase=oldBase.trimEnd();
+                        const parentSuffix=oldSummary.slice(oldBase.length);
+                        if(oldBase.length>5&&parentSuffix.trim()&&newSummary.endsWith(parentSuffix)){
+                            const newBase=newSummary.slice(0,newSummary.length-parentSuffix.length).trimEnd();
+                            rest.forEach(cr=>{const s=cr.summary||'';if(s.startsWith(oldBase))setKid(cr,newBase+s.slice(oldBase.length));});
+                        }
                     }
-                    if(common.length>5)oldBase=common.trimEnd();
                 }
-                // 새 base 계산
-                let newBase=newSummary;
-                // 에픽에 접미사가 있으면 (예: " - 데이터") base는 그 앞부분
-                const suffixStart=oldSummary.indexOf(oldBase)+oldBase.length;
-                const parentSuffix=oldSummary.substring(suffixStart);
-                if(parentSuffix)newBase=newSummary.replace(new RegExp(parentSuffix.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'),'').trimEnd();
-
-                cloneEditRows[i].summary=newSummary;
-                cloneEditRows[i]._titleEdited=true;
-                cloneEditRows.forEach((cr,ci)=>{if(!cr.isParent){
-                    const before=cr.summary;
-                    cr.summary=cr.summary.replace(oldBase,newBase);
-                    // 상위를 고쳐 함께 바뀐 하위도 사람이 고친 것으로 본다 — 버전을 바꿔도 되돌리지 않게
-                    if(cr.summary!==before)cr._titleEdited=true;
-                }});
                 renderCloneEditUI();
             });
         }else{
@@ -5743,12 +6425,14 @@ function downloadCloneCsv(){
     if(!cloneEditRows.length)return;
     const esc=v=>{const s=String(v||'');return s.includes(',')||s.includes('"')||s.includes('\n')?`"${s.replace(/"/g,'""')}"`:s;};
     let csv='\uFEFF이슈 유형,상위항목,요약,담당자,우선 순위,수정버전,컴포넌트,레이블\n';
-    const parentSummary=cloneEditRows[0]?.summary||'';
+    // 하위의 상위는 그 하위가 속한 상위로 (전에는 모두 맨 첫 상위였다 — 여러 상위를 복제하면 상위가 틀렸다)
+    const parentOf=r=>(cloneEditRows.find(x=>x.isParent&&x._srcKey===r._parentSrcKey)||cloneEditRows[0]||{}).summary||'';
     cloneEditRows.forEach(r=>{
-        csv+=`${esc(r.isParent?r.type:'Sub-task')},${esc(r.isParent?'':parentSummary)},${esc(r.summary)},${esc(r.assignee)},Medium,${esc(r.version)},${esc(r.component)},${esc(r.labels)}\n`;
+        csv+=`${esc(r.isParent?r.type:'Sub-task')},${esc(r.isParent?'':parentOf(r))},${esc(r.summary)},${esc(r.assignee)},Medium,${esc(r.version)},${esc(r.component)},${esc(r.labels)}\n`;
     });
     const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`clone-${p.key}-${new Date().toISOString().slice(0,10)}.csv`;a.click();
+    // 파일 이름: 전에는 없는 변수(p)를 써서 다운로드가 오류로 멈췄다
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`clone-${cloneEditRows[0]?._srcKey||'tickets'}-${new Date().toISOString().slice(0,10)}.csv`;a.click();
     showToast('CSV 다운로드 완료','success');
 }
 let _cloneCreating=false;   // 두 번 눌러 두 벌 만들지 않게
@@ -6400,47 +7084,6 @@ function toggleJcExpanded(tab,i){
     jcExpanded[key]=!jcExpanded[key];
 }
 
-// 공통값 기본 사용 토글
-function toggleJcCommonDefaults(tab,i){
-    const rowKey=`${tab}_${i}`;
-    if(!jcRowSettings[rowKey])jcRowSettings[rowKey]={};
-    const rowSet=jcRowSettings[rowKey];
-    const isNowChecked=rowSet.useCommonDefaults!==false;
-
-    if(!isNowChecked){
-        // 체크 → 공통값 자동 입력
-        // 이름만 옮기고 id 를 안 옮기면 미리보기(이름)와 실제 생성(id)이 갈린다 — 짝으로 옮긴다
-        if(tab==='existing'){
-            const assignEl=document.getElementById('jcExistingAssignee');
-            if(assignEl?.value)rowSet.assigneeName=assignEl.value;
-            rowSet.reporterName=document.getElementById('jcExistingReporter')?.value||'';
-            const rid=document.getElementById('jcExistingReporterId')?.value||'';if(rid)rowSet.reporter=rid;else delete rowSet.reporter;
-            rowSet.comps=[...jcComps];
-            rowSet.labels=[...jcLabels];
-            rowSet.watchers=[...jcWatchers];
-            rowSet.watcherNames={...jcWatcherNames};
-            rowSet.groups=[...jcGroupWatchers];
-        }else{
-            rowSet.assigneeName=document.getElementById('jcNewAssignee')?.value||'';
-            const aid=document.getElementById('jcNewAssignee')?.dataset?.accountId||'';if(aid)rowSet.assignee=aid;else delete rowSet.assignee;
-            rowSet.reporterName=document.getElementById('jcNewReporter')?.value||'';
-            const rid=document.getElementById('jcNewReporterId')?.value||'';if(rid)rowSet.reporter=rid;else delete rowSet.reporter;
-            rowSet.comps=[...jcNewComps];
-            rowSet.labels=[...jcNewLabels];
-            rowSet.watchers=[...jcNewWatchers];
-            rowSet.watcherNames={...jcNewWatcherNames};
-            rowSet.groups=[...jcNewGroupWatchers];
-        }
-    }else{
-        // 체크 해제 → 개별값만 유지 (공통값 제거). 이름을 지우면 id 도 지운다 — 안 보이는 사람이 배정되지 않게
-        delete rowSet.assigneeName;delete rowSet.assignee;
-        delete rowSet.reporterName;delete rowSet.reporter;
-        delete rowSet.watcherNames;
-    }
-
-    rowSet.useCommonDefaults=!isNowChecked;
-}
-
 function renderMaintWeeklyList(){
     const el=document.getElementById('maintWeeklyList');
     if(!el)return;
@@ -6601,14 +7244,28 @@ async function saveJcRowSettings(tab,i){
         if(!id){showToast(`${말} '${name}' 을(를) 목록에서 골라 주세요. (적용하지 않았습니다)`,'error');el.focus();return null;}
         return{name,id};
     };
-    const 담당=사람(`jcRowAssign_${rowKey}`,'담당자');if(!담당)return;
-    const 보고=사람(`jcRowReporter_${rowKey}`,'보고자');if(!보고)return;
+    /* 칸마다 '없음' 체크 (jcRowNone_칸_줄). 켜져 있으면 그 칸 값을 비우고 none[칸]=true, 꺼져 있으면 none[칸] 을 지운다.
+       체크 칸이 없으면(폼이 안 그려짐) 손대지 않는다(null). 없음 칸은 적어 둔 글을 검사하지 않는다 — 어차피 버린다. */
+    const 없음={};
+    ['assignee','reporter',...JC_ROW_LIST_KEYS].forEach(k=>{const el=document.getElementById(`jcRowNone_${k}_${rowKey}`);없음[k]=el?el.checked===true:null;});
+    const 없음표시=(k,on)=>{
+        if(on===null)return;
+        const n={...(rowSet.none||{})};
+        if(on)n[k]=true;else delete n[k];
+        if(Object.keys(n).length)rowSet.none=n;else delete rowSet.none;
+    };
+    const 담당=없음.assignee?{none:true}:사람(`jcRowAssign_${rowKey}`,'담당자');if(!담당)return;
+    const 보고=없음.reporter?{none:true}:사람(`jcRowReporter_${rowKey}`,'보고자');if(!보고)return;
     // 와쳐 칸에 적기만 한 이름은 accountId 가 아니라 지라에 보낼 수 없다
     const 와쳐칸=document.getElementById(`jcRowWatcherInput_${rowKey}`);
     const 와쳐글=와쳐칸?.value.trim()||'';
-    if(와쳐글&&!고유번호인가(와쳐글)){showToast(`와쳐 '${와쳐글}' 을(를) 목록에서 골라 주세요. (적용하지 않았습니다)`,'error');와쳐칸.focus();return;}
-    if(!담당.skip){rowSet.assigneeName=담당.name;if(담당.id)rowSet.assignee=담당.id;else delete rowSet.assignee;}
-    if(!보고.skip){rowSet.reporterName=보고.name;if(보고.id)rowSet.reporter=보고.id;else delete rowSet.reporter;}
+    if(!없음.watchers&&와쳐글&&!고유번호인가(와쳐글)){showToast(`와쳐 '${와쳐글}' 을(를) 목록에서 골라 주세요. (적용하지 않았습니다)`,'error');와쳐칸.focus();return;}
+    jcRowNormalize(rowSet);
+    if(담당.none){rowSet.assigneeName='';delete rowSet.assignee;}
+    else if(!담당.skip){rowSet.assigneeName=담당.name;if(담당.id)rowSet.assignee=담당.id;else delete rowSet.assignee;}
+    if(보고.none){rowSet.reporterName='';delete rowSet.reporter;}
+    else if(!보고.skip){rowSet.reporterName=보고.name;if(보고.id)rowSet.reporter=보고.id;else delete rowSet.reporter;}
+    없음표시('assignee',없음.assignee);없음표시('reporter',없음.reporter);
 
     // 설명
     const 설명칸=document.getElementById(`jcRowDesc_${rowKey}`);
@@ -6618,6 +7275,8 @@ async function saveJcRowSettings(tab,i){
        입력칸에 남은 글만 더한다. 전에는 태그 글자(innerText)를 공백으로 잘라 다시 만들어,
        띄어쓰기 든 이름이 쪼개지고 와쳐는 accountId 대신 표시 이름이 들어갔다. */
     const 더하기=(field,inputId)=>{
+        없음표시(field,없음[field]);
+        if(없음[field]){rowSet[field]=[];return;}   // 없음 — 값을 비운다 (빈 목록 + none = 공통도 안 씀)
         const arr=[...(rowSet[field]||[])];
         const v=document.getElementById(inputId)?.value.trim()||'';
         if(v&&!arr.includes(v))arr.push(v);
@@ -6634,6 +7293,9 @@ async function saveJcRowSettings(tab,i){
         if(el)el.value='';
     });
 
+    // 줄 요약 칩('공통 따름' / '개별 …' / '없음 …')을 바로 맞춘다
+    renderJcTaskRows(tab);
+    if(typeof jcAutosave==='function')jcAutosave();
     previewJiraCreate();
 }
 
@@ -6970,10 +7632,9 @@ async function createMaintAllTickets(){
     const prefix=m?`[${m[1]}] `:''; // 마일스톤은 항상 포함 (Epic·Task·Sub 공통)
     let dateStr='';
     if(date){const d=new Date(date);dateStr=`${String(d.getFullYear()).slice(2)}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;}
-    // 날짜 자동 추가 토글 (기본 OFF)
-    const autoDate=document.getElementById('maintAutoPrefix')?.checked===true;
+    // 날짜 자동 추가 토글 — 이미 만든 주간 업데이트가 있으면 아래에서 그 제목 방식에 맞춘다
+    let autoDate=document.getElementById('maintAutoPrefix')?.checked===true;
     const taskPrefix=prefix;
-    const taskDateStr=autoDate?dateStr:'';
 
     // 만들 것 — 제목까지 여기서 정한다. 이미 있는지는 이 제목으로 본다.
     const epicWant=maintItems.filter(it=>!it.existing&&it.checked).map(it=>{
@@ -6982,15 +7643,20 @@ async function createMaintAllTickets(){
         if(prefix&&!s.match(/^\[M\d+\]/i))s=prefix+s;
         return {summary:s,item:it};
     });
-    const taskWant=weeklyState.filter(t=>t.enabled).map(task=>({
-        summary:taskPrefix+(taskDateStr?taskDateStr+' ':'')+task.category,
-        task,
-        subs:task.subs.filter(s=>s.enabled).map(sub=>{
-            const autoSub=sub._custom?_wkSubPfx(sub,taskPrefix)+sub.name:taskPrefix+(taskDateStr?taskDateStr+' ':'')+sub.name;
-            const subTitle=(!sub._custom&&typeof sub._title==='string'&&sub._title.length>0)?_wkFixTitle(sub._title,taskPrefix):autoSub;
-            return {summary:subTitle,sub};
-        }),
-    }));
+    // 주간 Task · Sub-task 제목 — 날짜를 붙일지(useDate)에 따라 달라진다
+    const buildTaskWant=useDate=>{
+        const ds=useDate?dateStr:'';
+        return weeklyState.filter(t=>t.enabled).map(task=>({
+            summary:taskPrefix+(ds?ds+' ':'')+task.category,
+            task,
+            subs:task.subs.filter(s=>s.enabled).map(sub=>{
+                const autoSub=sub._custom?_wkSubPfx(sub,taskPrefix)+sub.name:taskPrefix+(ds?ds+' ':'')+sub.name;
+                const subTitle=(!sub._custom&&typeof sub._title==='string'&&sub._title.length>0)?_wkFixTitle(sub._title,taskPrefix):autoSub;
+                return {summary:subTitle,sub};
+            }),
+        }));
+    };
+    let taskWant=buildTaskWant(autoDate);
     if(!epicWant.length&&!taskWant.length){showToast('생성할 항목이 없습니다.','error');return;}
 
     const ps=document.getElementById('maintProgressSection'),pf=document.getElementById('maintProgressFill'),pt=document.getElementById('maintProgressText'),btn=document.getElementById('maintBtnCreate');
@@ -7007,6 +7673,25 @@ async function createMaintAllTickets(){
             pt.textContent=`이미 있는지 확인하지 못해 만들지 않았습니다: ${e.message}`;
             showToast('이미 있는지 확인하지 못해 만들지 않았습니다. 잠시 뒤 다시 눌러 주세요.','error',6000);
             return;
+        }
+        /* 이미 만든 주간 업데이트의 제목 방식(날짜 붙임 / 뺌)에 맞춘다.
+           [날짜 자동 추가] 를 켜고 만든 뒤 화면을 다시 열면 체크가 풀린 채 시작해서, 이미 있는
+           '[M44] 26/12/03 이벤트' 를 못 알아보고 고정 항목을 날짜 없는 제목으로 한 벌 더 만들려 했다.
+           그래서 추가한 Sub-task · Task 만 만들 길이 없었다 (2026-11-26, 정기점검에서 추가한 것이 생성 안 됨). */
+        let styleNote='';
+        if(dateStr){
+            const N=window.AutoJiraUtils.normSummary;
+            const have=new Set(existing.filter(x=>x.type==='Task').map(x=>N(x.summary)));
+            const hits=d=>buildTaskWant(d).filter(t=>have.has(N(t.summary))).length;
+            const hitOn=hits(true),hitOff=hits(false);
+            const useDate=hitOn>hitOff?true:hitOff>hitOn?false:autoDate;
+            if(useDate!==autoDate){
+                autoDate=useDate;taskWant=buildTaskWant(useDate);
+                const cb=document.getElementById('maintAutoPrefix');if(cb)cb.checked=useDate;
+                try{localStorage.setItem('maintAutoPrefix',useDate?'1':'0');}catch(e){}
+                refreshWeeklyLists();try{previewMaintAll();}catch(e){}
+                styleNote=`\n\n이 수정버전에 이미 만든 주간 업데이트가 날짜를 ${useDate?'붙인':'뺀'} 제목이라 [날짜 자동 추가] 를 ${useDate?'켜서':'꺼서'} 맞췄습니다.\n(이미 있는 Task 는 다시 만들지 않고 그 밑에 더합니다)`;
+            }
         }
         const plan=window.AutoJiraUtils.planMaintCreation({epics:epicWant,tasks:taskWant},existing);
 
@@ -7036,7 +7721,17 @@ async function createMaintAllTickets(){
             return;
         }
         const skipMsg=skipCount?`\n이미 있음 ${skipCount}건은 다시 만들지 않습니다.`:'';
-        if(!await confirmAsync(`새로 ${totalCount}건 생성 (에픽 ${newEpics.length} + Task ${newTasks} + Sub-task ${newSubs})${skipMsg}\n계속하시겠습니까?`)){ps.style.display='none';return;}
+        // 숫자만으로는 무엇이 새로 생기는지(중복인지) 알 수 없었다 — 새로 만들 제목을 보여 준다
+        const newLines=[];
+        newEpics.forEach(e=>newLines.push(`에픽 · ${e.summary}`));
+        plan.tasks.forEach(t=>{
+            if(t.dupInRun)return;
+            if(!t.existingKey)newLines.push(`Task · ${t.summary}`);
+            t.subs.forEach(s=>{if(!s.existingKey&&!s.dupInRun)newLines.push(`   └ ${s.summary}${t.existingKey?`  (${t.existingKey} 밑)`:''}`);});
+        });
+        const MAXL=15;
+        const listTxt=newLines.slice(0,MAXL).join('\n')+(newLines.length>MAXL?`\n… 외 ${newLines.length-MAXL}건`:'');
+        if(!await confirmAsync(`새로 ${totalCount}건 생성 (에픽 ${newEpics.length} + Task ${newTasks} + Sub-task ${newSubs})${skipMsg}${styleNote}\n\n${listTxt}\n\n계속하시겠습니까?`)){ps.style.display='none';return;}
 
         btn.textContent='생성 중...';_cancelCreation=false;
         let created=0,errors=[];const createdTickets=[];
@@ -7153,7 +7848,8 @@ async function openMaintenanceModal(){
         const repInput=document.getElementById('maintReporter');
         if(repInput&&!repInput._acInit){repInput._acInit=true;makeAutocomplete(repInput,jcUserSearch,(val)=>{const rid=document.getElementById('maintReporterId');if(rid)rid.value=val;});}
         const e1=document.getElementById('maintEditList');if(e1)e1.innerHTML='';
-        const apCb=document.getElementById('maintAutoPrefix');if(apCb)apCb.checked=false;
+        // [날짜 자동 추가] 는 마지막에 쓴 값으로 — 매번 꺼진 채 열려서, 켜고 만든 주간 업데이트에 더할 때 제목이 어긋났다
+        const apCb=document.getElementById('maintAutoPrefix');if(apCb){let on=false;try{on=localStorage.getItem('maintAutoPrefix')==='1';}catch(e){}apCb.checked=on;}
         const p1=document.getElementById('maintPreviewSection');if(p1)p1.style.display='none';
         const b1=document.getElementById('maintBtnCsv');if(b1)b1.style.display='none';
         const p2=document.getElementById('maintProgressSection');if(p2)p2.style.display='none';
@@ -7426,7 +8122,8 @@ function restoreJcDraft(s){
         renderJcTags('jcNewLabelTags',jcNewLabels,null,'removeJcNewLabel');
         if(typeof onJcNewTypeChange==='function')onJcNewTypeChange();
     }
-    jcRowSettings={...(s.rowSettings||{})};
+    jcRowSettings={...(s.rowSettings||{})};   // 줄마다 none(칸별 '없음')도 그대로 — 옛 드래프트의 useCommonDefaults 는 아래에서 옮긴다
+    jcRowNormalizeAll();
     renderJcTaskRows('existing');renderJcTaskRows('new');renderJcTaskRows('multi');
     // 비어 있던 보고자를 그대로 되살렸으면 다시 이 화면 쓰는 사람으로
     fillMyReporter(['jcExistingReporter','jcExistingReporterId'],['jcNewReporter','jcNewReporterId']);
@@ -7549,7 +8246,7 @@ function renderMaintPreview(){
     maintItems.forEach((item,i)=>{
         const div=document.createElement('div');div.className='clone-row';
         div.style.cssText+='gap:6px';
-        if(item.existing)div.style.cssText+='opacity:0.6;background:var(--bg2)';
+        if(item.existing)div.style.cssText+='background:var(--bg2)'; // 전에는 opacity 0.6 — 글자가 흐렸다
         // 이동 버튼
         const moveDiv=document.createElement('div');moveDiv.style.cssText='display:flex;flex-direction:column;gap:1px;flex-shrink:0';
         const upBtn=document.createElement('button');upBtn.style.cssText='background:none;border:none;cursor:pointer;color:var(--text3);font-size:10px;padding:0 4px;line-height:1';upBtn.textContent='▲';upBtn.onclick=()=>moveMaintItem(i,i-1);
@@ -7578,7 +8275,7 @@ function renderMaintPreview(){
             if(dup){numEl.style.borderColor='#e57373';numEl.title='중복 차수';}
         }
         const titleInput=document.createElement('input');titleInput.type='text';titleInput.value=item.label;
-        if(item.existing){titleInput.readOnly=true;titleInput.style.cssText+='cursor:default;color:var(--text3)';}
+        if(item.existing){titleInput.readOnly=true;titleInput.style.cssText+='cursor:default;color:var(--text2);border-style:dashed';}
         titleInput.onchange=()=>{item.label=titleInput.value;recalcMaintItems();renderMaintPreview();};
         titleInput.title=item.existing?`기존 Jira 에픽 (${item.jiraKey})`:'빌드 유형 (차수/날짜는 자동)';
         let dateEl;
@@ -7892,6 +8589,7 @@ function smResolveKey(inputId,keyId){
     return k.startsWith(proj+'-')?k:'';
 }
 function openSubtaskMove(){
+    smCancelConfirm(); // 확인 단계에서 창을 닫았다 다시 열면 잠금이 남아 있었다
     ['smSource','smSourceKey','smKeyword','smAdd','smTarget','smTargetKey'].forEach(id=>{document.getElementById(id).value='';});
     smIssueAc('smSource','smSourceKey',smSearch);
     smIssueAc('smTarget','smTargetKey',smRenderList);
@@ -7929,7 +8627,12 @@ function smKeyLink(key,style=''){
 }
 function smLock(on){
     const area=document.getElementById('smSelectArea');
-    area.inert=on;area.style.opacity=on?'.5':'';
+    /* 확인 단계에서는 고치지 못하게 막는다. 전에는 영역 전체를 반투명(50%)으로 해 입력한 한글까지 흐려 보였다 (2026-12-10).
+       글자는 그대로 두고 칸을 회색으로, 위에 안내를 띄운다 */
+    area.inert=on;area.style.opacity='';area.classList.toggle('sm-locked',on);
+    let note=document.getElementById('smLockNote');
+    if(on&&!note){note=document.createElement('div');note.id='smLockNote';note.className='sm-lock-note';note.textContent='확인 단계라 위 내용은 잠겨 있습니다 — 고치려면 아래 [← 다시 선택] 을 누르세요';area.parentNode.insertBefore(note,area);}
+    if(note)note.style.display=on?'':'none';
     document.getElementById('smExecBtn').style.display=on?'none':'';
     document.getElementById('smUndoBtn').style.display=on?'none':'';
 }

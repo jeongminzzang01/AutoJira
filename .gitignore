@@ -2,6 +2,8 @@ node_modules/
 *.log
 # 서브태스크 부모 이동 기록(되돌리기용) — 돌아가며 쌓이는 데이터
 move-logs/
+# 파트너봇 국내 지라 실행 기록(두 번 실행 막기 · 작업 상태, kr-api.js) — 30일 보관
+kr-runs/
 
 # config.json 은 일부러 넣는다.
 # 여기 든 프리셋 23개는 사람이 쌓아 온 것이라 잃으면 다시 못 만든다.
@@ -12,3 +14,5 @@ move-logs/
 config.json
 # 지라 자격 (start-local.bat 이 PM_AGENT_DIR 로 가리킨다). 토큰이 들어 있으니 절대 올리지 않는다.
 .pmagent/
+# 비밀값이 혹시 기본 자리(./pm-agent/config)에 생겨도 올리지 않는다
+pm-agent/
