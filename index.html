@@ -316,7 +316,7 @@ input.reporter-finding::placeholder{color:#6366f1;opacity:1;animation:reporterFi
 /* Confirm */
 .confirm-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:2000;justify-content:center;align-items:center}
 .confirm-overlay.active{display:flex}
-.confirm-box{background:var(--bg2);border-radius:12px;padding:24px;width:360px;box-shadow:0 10px 40px rgba(0,0,0,.16),0 4px 16px rgba(0,0,0,.08);text-align:center;border:1px solid var(--border)}
+.confirm-box{background:var(--bg2);border-radius:12px;padding:24px;width:min(480px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.16),0 4px 16px rgba(0,0,0,.08);text-align:center;border:1px solid var(--border)}
 .confirm-box p{font-size:15px;margin-bottom:20px;line-height:1.6;color:var(--text);white-space:pre-line;text-align:left;max-height:60vh;overflow-y:auto}
 .confirm-box .confirm-actions{display:flex;gap:8px;justify-content:center}
 
@@ -452,6 +452,8 @@ input.reporter-finding::placeholder{color:#6366f1;opacity:1;animation:reporterFi
 .jre-desc{width:100%;box-sizing:border-box;min-height:44px;resize:vertical;font-size:12px;padding:6px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text)}
 .sm-locked input,.sm-locked textarea,.sm-locked select{background:var(--bg3)!important;cursor:not-allowed}
 .sm-lock-note{font-size:12px;color:var(--text2);background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;margin-bottom:8px}
+.jc-preset-manage{font-size:11px;font-weight:500;color:var(--primary);margin-left:6px;text-decoration:none}
+.jc-preset-manage:hover{text-decoration:underline}
 .ac-box{position:fixed;background:var(--bg2);border:1px solid var(--border);border-radius:6px;max-height:180px;overflow-y:auto;z-index:1100;box-shadow:0 8px 24px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.08);min-width:200px}
 .ac-item{padding:8px 12px;font-size:13px;color:var(--text);cursor:pointer;border-bottom:1px solid var(--border)}
 .ac-item:hover{background:var(--tag-bg)}
@@ -687,6 +689,7 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
                 <input type="search" id="presetSearch" placeholder="이름 · 분류 · 하위 · 사람 · 레이블 찾기" oninput="presetListFilter.q=this.value;renderPresetList()">
                 <div class="pl-chips" id="presetKindChips"></div>
                 <button class="btn btn-sm btn-primary" onclick="event.stopPropagation();openPresetEditor()" style="padding:5px 12px;font-size:12px;margin-left:auto">+ 새 프리셋</button>
+                <button class="btn btn-sm btn-secondary" id="presetBackToCreate" onclick="event.stopPropagation();jcBackFromPresetManage()" style="display:none;padding:5px 12px;font-size:12px">← 티켓 일괄 생성으로</button>
             </div>
             <div id="presetList" class="preset-card-list"></div>
         </div>
@@ -978,7 +981,7 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
                 <div class="form-card-title">상위 티켓 + 프리셋</div>
                 <div style="display:flex;gap:10px">
                     <div class="form-group" style="flex:1;margin-bottom:0"><label>상위 티켓 검색 <span class="lbl-req">*</span></label><input type="text" id="jcExistingSearch" placeholder="에픽/태스크 이름 또는 키 검색..."><input type="hidden" id="jcExistingKey"></div>
-                    <div class="form-group" style="flex:0 0 150px;margin-bottom:0"><label>프리셋 불러오기</label><select id="jcExistingPreset" onchange="applyPreset('existing')"><option value="">선택...</option></select></div>
+                    <div class="form-group" style="flex:0 0 150px;margin-bottom:0"><label>프리셋 불러오기 <a href="#" class="jc-preset-manage" onclick="jcOpenPresetManage();return false" title="프리셋 만들기 · 고치기 · 지우기 — 지금 쓰던 내용은 그대로 둡니다">관리</a></label><select id="jcExistingPreset" onchange="applyPreset('existing')"><option value="">선택...</option></select></div>
                 </div>
                 <div id="jcExistingInfo" style="display:none;margin-top:10px;padding:10px 12px;background:rgba(139,156,247,.08);border:1px solid rgba(139,156,247,.2);border-radius:6px">
                     <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
@@ -1032,7 +1035,7 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
                 <div class="form-card-title">수정버전 (전체 공통 고정값)</div>
                 <div style="display:flex;gap:10px">
                     <div class="form-group" style="flex:1;margin-bottom:0"><label>수정버전 <span class="lbl-req">*</span></label><div class="watcher-field"><input type="text" id="jcNewFixVer" placeholder="버전 검색..." autocomplete="off"></div></div>
-                    <div class="form-group" style="flex:0 0 150px;margin-bottom:0"><label>프리셋 불러오기</label><select id="jcNewPreset" onchange="applyPreset('new')"><option value="">선택...</option></select></div>
+                    <div class="form-group" style="flex:0 0 150px;margin-bottom:0"><label>프리셋 불러오기 <a href="#" class="jc-preset-manage" onclick="jcOpenPresetManage();return false" title="프리셋 만들기 · 고치기 · 지우기 — 지금 쓰던 내용은 그대로 둡니다">관리</a></label><select id="jcNewPreset" onchange="applyPreset('new')"><option value="">선택...</option></select></div>
                 </div>
                 <div id="jcNewParentGroup" style="margin-top:8px">
                     <div class="form-group" style="margin-bottom:0"><label>상위 티켓 <span style="font-weight:400;color:var(--text3);font-size:11px">(Sub-task 항목에 공통 적용)</span></label><input type="text" id="jcNewParent" placeholder="상위 티켓 검색... (키를 그대로 적어도 됩니다 — PM-37324 또는 37324)"><input type="hidden" id="jcNewParentKey"><div id="jcNewParentHint" style="margin-top:5px;font-size:11px;color:var(--text3)"></div></div>
@@ -1283,7 +1286,7 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
                 <div class="section-desc" style="margin-bottom:12px">수정버전과 날짜를 선택하세요. 버전 이름에 날짜 패턴(<code>_YYMMDD_</code>)이 있으면 자동 추출됩니다.</div>
                 <div class="maint-header-row">
                     <div class="form-group fg-version">
-                        <label>수정버전 <span class="lbl-req">*</span></label>
+                        <label>수정버전 <span class="lbl-req">*</span> <a href="#" class="jc-preset-manage" onclick="maintOpenNewVersion();return false" title="목록에 없으면 여기서 만들고 돌아옵니다 — 지금 쓰던 내용은 그대로 둡니다">+ 새 수정 버전</a></label>
                         <input type="text" id="maintVersion" placeholder="버전 검색..." class="maint-ac-version">
                         <div id="maintVersionHint" style="display:none;margin-top:4px;font-size:12px;color:#dc2626">필수 — 수정버전을 먼저 선택하세요</div>
                         <div id="maintDateAutoDisplay" class="date-auto-display" style="display:none">
@@ -1413,6 +1416,7 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
 <div class="modal-overlay" id="modalVersion"><div class="modal" style="width:600px">
     <div class="modal-header"><h2>수정버전 생성</h2><button class="modal-close" onclick="closeAllModals()">&times;</button></div>
     <div class="modal-body">
+        <div id="versionBackToMaint" style="display:none;margin-bottom:12px"></div>
         <div class="tab-bar tab-bar-pill" style="margin-bottom:16px">
             <button class="active" onclick="switchVersionTab('single',this)">단일 생성</button>
             <button onclick="switchVersionTab('bulk',this)">릴리즈 일괄생성</button>
@@ -2967,7 +2971,17 @@ function toggleJiraSettings(){
     localStorage.setItem('section_sectionJira_collapsed','0');
 }
 
+/* 티켓 일괄 생성 안에서 프리셋 관리로 갔다가 돌아오기 (2026-12-10 — 왼쪽 '프리셋 관리' 메뉴를 줄이려고).
+   openJiraCreate 는 모든 칸을 비우므로 돌아올 때는 부르지 않고 화면만 다시 띄운다. 칸(DOM)은 옮겨질 뿐 값이 남는다 */
+let _presetFromCreate=false;
+function jcOpenPresetManage(){_presetFromCreate=true;openPresetPanel();}
+function jcBackFromPresetManage(){
+    _presetFromCreate=false;
+    showModalAsSidePanel('modalJiraCreate');
+    try{populatePresetDropdowns();}catch(e){}
+}
 function openPresetPanel(){
+    { const b=document.getElementById('presetBackToCreate');if(b)b.style.display=_presetFromCreate?'':'none'; }
     document.getElementById('jiraSettingsPanel')?.classList.remove('collapsed');
     showModalAsSidePanel('jiraSettingsPanel');
     document.getElementById('sectionPreset')?.classList.remove('collapsed');
@@ -4685,6 +4699,8 @@ function previewJiraCreate(){
     document.getElementById('jcPreviewSection').style.display='';
 }
 
+// 생성 확인 창의 제목 목록 — 길면 앞 20줄만, 나머지는 개수로
+function jcConfirmList(lines,max=20){return lines.slice(0,max).join('\n')+(lines.length>max?`\n… 외 ${lines.length-max}건`:'');}
 async function executeJiraCreate(){
     const j=getJiraSettings();if(!j.isValid){showToast('Jira 설정을 먼저 완료하세요.','error');return;}
     const ps=document.getElementById('jcProgressSection'),pf=document.getElementById('jcProgressFill'),pt=document.getElementById('jcProgressText'),btn=document.getElementById('btnJiraCreate');
@@ -4725,7 +4741,10 @@ async function executeJiraCreate(){
             }
         }
         { const 줄=jcNameOnlyRows('existing',newTasks.map(t=>t.oi));if(줄.length){showToast(`${줄.join(', ')}번 줄의 담당자/보고자가 이름만 있고 선택되지 않았습니다. 줄 설정(▼)에서 목록으로 다시 골라 주세요.`,'error',6000);return;} }
-        if(!await confirmAsync(`${parentKey} 하위에 신규 ${newTasks.length}건 생성${existTasks.length?`, ${existTasks.length}건 이동`:''}\n계속하시겠습니까?`))return;
+        /* 숫자만으로는 무엇이 생기는지 몰랐다 — 정기점검 · 세트처럼 만들 제목 · 담당을 보여 준다 (2026-12-10) */
+        { const 공통=jcCommonOf('existing');
+          const 줄들=[...newTasks.map(t=>{const v=jcRowResolve('existing',jcRowSettings[`existing_${t.oi}`],공통);return `${childType} · ${t.name}${v.assignee.name?` — ${v.assignee.name}`:''}`;}),...existTasks.map(t=>`이동 · ${t.key}`)];
+          if(!await confirmAsync(`${parentKey} 하위에 신규 ${newTasks.length}건 생성${existTasks.length?`, ${existTasks.length}건 이동`:''}${fixVer?` (수정버전: ${fixVer})`:''}\n\n${jcConfirmList(줄들)}\n\n계속하시겠습니까?`,'생성'))return; }
         // 프리셋 저장용 컨텍스트 캡처 — 줄 설정은 원래 자리(t.oi)로 읽는다 (빈 줄이 끼면 자리가 밀렸다)
         captureJcCreationContext('existing',{issueType:childType,subtasks:newTasks.map(t=>t.name),rowSettings:newTasks.map(t=>jcRowSettings[`existing_${t.oi}`])});
 
@@ -4821,7 +4840,9 @@ async function executeJiraCreate(){
         const total=names.length;
         const typeCounts={};multiOriginIdx.forEach(oi=>{const t=jcMultiTypes[oi]||'Epic';typeCounts[t]=(typeCounts[t]||0)+1;});
         const summaryLine=Object.entries(typeCounts).map(([t,c])=>`${t} ${c}건`).join(', ');
-        if(!await confirmAsync(`${summaryLine} 생성 (수정버전: ${fixVer})\n계속하시겠습니까?`))return;
+        { const 공통=jcCommonOf('multi');
+          const 줄들=multiOriginIdx.map((oi,i)=>{const t=jcMultiTypes[oi]||'Epic';const v=jcRowResolve('multi',jcRowSettings[`multi_${oi}`],공통);return `${t} · ${names[i]}${t==='Sub-task'&&parentKey?`  (${parentKey} 밑)`:''}${v.assignee.name?` — ${v.assignee.name}`:''}`;});
+          if(!await confirmAsync(`${summaryLine} 생성 (수정버전: ${fixVer})\n\n${jcConfirmList(줄들)}\n\n계속하시겠습니까?`,'생성'))return; }
         captureJcCreationContext('multi',{issueType:Object.keys(typeCounts).length===1?Object.keys(typeCounts)[0]:'Mixed',subtasks:names,rowSettings:multiOriginIdx.map(oi=>jcRowSettings[`multi_${oi}`])});
 
         ps.style.display='block';btn.disabled=true;btn.textContent='생성 중...';_cancelCreation=false;
@@ -6650,7 +6671,29 @@ function switchVersionTab(tab,btn){
     document.getElementById('versionTabSingle').style.display=tab==='single'?'':'none';
     document.getElementById('versionTabBulk').style.display=tab==='bulk'?'':'none';
 }
-async function openVersionModal(){
+/* 정기점검 생성에서 수정 버전을 만들고 돌아오기 (2026-12-10). openMaintenanceModal 은 목록을 새로 짜므로 부르지 않는다 */
+let _versionFromMaint=false;
+async function maintOpenNewVersion(){
+    _versionFromMaint=true;
+    await openVersionModal({keepFromMaint:true});
+    const nm=document.getElementById('newVersionName');if(nm)nm.focus();
+}
+async function maintBackFromVersion(useName){
+    _versionFromMaint=false;
+    showModalAsSidePanel('modalMaint');
+    _cachedVersions=null;
+    try{const vers=await fetchVersions();_maintVerNames=vers.filter(v=>!v.released).map(v=>v.name);}catch(e){}
+    if(useName){const v=document.getElementById('maintVersion');if(v){v.value=useName;v.dispatchEvent(new Event('input',{bubbles:true}));v.dispatchEvent(new Event('change',{bubbles:true}));}}
+}
+function versionBackBar(name){
+    const bar=document.getElementById('versionBackToMaint');if(!bar)return;
+    bar.style.display=_versionFromMaint?'':'none';
+    bar.innerHTML=name
+        ?`<button class="btn btn-sm btn-primary" onclick="maintBackFromVersion(this.dataset.v)" data-v="${esc(name)}">← 정기점검 생성으로 (${esc(name)} 넣기)</button>`
+        :'<button class="btn btn-sm btn-secondary" onclick="maintBackFromVersion()">← 정기점검 생성으로</button>';
+}
+async function openVersionModal(opts){
+    if(!opts||!opts.keepFromMaint)_versionFromMaint=false;
     try{
         currentVersionTab='single';
         const n1=document.getElementById('newVersionName');if(n1)n1.value='';
@@ -6668,6 +6711,7 @@ async function openVersionModal(){
         const bm=document.getElementById('bulkVerMonth');if(bm)bm.value=now.getMonth()+1;}
     }catch(e){console.error('Error initializing version modal:',e);}
     showModalAsSidePanel('modalVersion');
+    versionBackBar();
     loadVersionList();
 }
 async function loadVersionList(){
@@ -6789,6 +6833,7 @@ async function createNewVersion(){
             const d=await r.json();
             document.getElementById('versionResult').innerHTML=`<div style="padding:10px;background:rgba(74,222,128,.12);border-radius:6px;color:var(--success);font-size:14px">✓ 수정버전 <strong>${esc(d.name)}</strong> 생성 완료</div>`;
             showToast(`수정버전 "${d.name}" 생성 완료`,'success');
+            versionBackBar(d.name);
             _cachedVersions=null;
             loadVersionList();
         }else{
