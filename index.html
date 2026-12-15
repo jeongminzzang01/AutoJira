@@ -993,7 +993,7 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
                 </div>
             </div>
             <div class="form-card">
-                <div class="form-card-title" style="display:flex;justify-content:space-between;align-items:center"><span>추가할 하위 태스크</span><button class="btn btn-sm btn-secondary" style="padding:3px 10px;font-size:11px" onclick="addJcTaskRow('existing')">+ 추가</button></div>
+                <div class="form-card-title" style="display:flex;justify-content:space-between;align-items:center"><span>추가할 하위 태스크</span><span style="display:flex;align-items:center;gap:6px"><label for="jcExistingTitleMode" style="font-size:11px;font-weight:500;color:var(--text3)">제목</label><select id="jcExistingTitleMode" onchange="jcTitleModeChange(this.value)" title="하위 티켓 제목을 짓는 법 — 각 줄 아래 회색 글씨가 실제로 만들어질 제목입니다" style="font-size:11px;padding:2px 6px;height:24px"><option value="follow">상위 제목 - 하위</option><option value="milestone">[M##] 하위</option></select><button class="btn btn-sm btn-secondary" style="padding:3px 10px;font-size:11px" onclick="addJcTaskRow('existing')">+ 추가</button></span></div>
                 <div class="task-row-list" id="jcExistingTaskList"></div>
             </div>
             <div class="form-card">
@@ -3508,6 +3508,7 @@ function switchJiraCreateTab(tab,btn){
 
 async function openJiraCreate(){
     try{
+        jcTitleModeInit();
         jcWatchers=[];jcWatcherNames={};jcGroupWatchers=[];jcComps=[];jcLabels=[];
         jcNewWatchers=[];jcNewWatcherNames={};jcNewGroupWatchers=[];jcNewComps=[];jcNewLabels=[];
         jcFiles={existing:[],new:[]};renderJcFiles('existing');renderJcFiles('new');
@@ -3984,10 +3985,33 @@ function getParentTitle(tab){
         return document.getElementById('jcNewSummary')?.value?.trim()||'';
     }
 }
-function buildFullTitle(parentTitle,childInput){
+/* 기존 티켓에 추가 — 하위 제목 짓는 법 (2026-12-15 김정민님: 상위 티켓의 제목을 따라갔으면).
+   'follow' = '{상위 제목} - {하위}' (세트 생성과 같은 꼴), 그 밖 = 상위의 [M##] 만 앞에 붙인다(예전 방식).
+   고른 것은 이 PC 에 기억한다. 칸이 없으면(파트너봇 lib · 시험) 예전 방식 */
+const JC_TITLE_MODE_KEY='jcExistingTitleMode';
+function jcTitleMode(tab){
+    if(tab!=='existing')return '';
+    return document.getElementById('jcExistingTitleMode')?.value==='follow'?'follow':'';
+}
+function jcTitleModeInit(){
+    const sel=document.getElementById('jcExistingTitleMode');if(!sel)return;
+    let v='follow';try{v=localStorage.getItem(JC_TITLE_MODE_KEY)||'follow';}catch(e){}
+    sel.value=v==='milestone'?'milestone':'follow';
+}
+function jcTitleModeChange(v){
+    try{localStorage.setItem(JC_TITLE_MODE_KEY,v);}catch(e){}
+    renderJcTaskRows('existing');
+}
+function buildFullTitle(parentTitle,childInput,mode){
     if(!childInput)return parentTitle;
     // 이미 [KEY] 형태면 그대로
     if(childInput.match(/^\[([A-Z]+-\d+)\]/))return childInput;
+    if(mode==='follow'){
+        const p=String(parentTitle||'').trim();
+        if(!p)return childInput;
+        if(childInput.startsWith(p))return childInput;   // 상위 제목까지 붙여 적었으면 두 번 붙이지 않는다
+        return `${p} - ${childInput}`;
+    }
     // 상위 제목에서 마일스톤 태그만 추출: [M39] 시즌패스
     const msMatch=parentTitle.match(/^\[M\d+\]/);
     const prefix=msMatch?msMatch[0]+' ':'';
@@ -4059,7 +4083,7 @@ function renderJcTaskRows(tab,skipIdx){
         // 미리보기 (multi 모드에서는 불필요)
         const previewDiv=document.createElement('div');
         previewDiv.style.cssText='font-size:12px;color:var(--text3);padding:0 0 4px 34px';
-        if(!isMulti&&!m&&val.trim()&&parentTitle)previewDiv.textContent=buildFullTitle(parentTitle,val.trim());
+        if(!isMulti&&!m&&val.trim()&&parentTitle)previewDiv.textContent=buildFullTitle(parentTitle,val.trim(),jcTitleMode(tab));
         wrapper.appendChild(previewDiv);
         // 이벤트 바인딩 (DOM 유지, 재렌더링 안 함)
         const input=div.querySelector('input.jc-row-title');
@@ -4068,7 +4092,7 @@ function renderJcTaskRows(tab,skipIdx){
             if(!isMulti){
                 const v=input.value.trim();
                 const im=v.match(/^\[([A-Z]+-\d+)\]\s*(.*)/);
-                if(!im&&v&&parentTitle)previewDiv.textContent=buildFullTitle(parentTitle,v);
+                if(!im&&v&&parentTitle)previewDiv.textContent=buildFullTitle(parentTitle,v,jcTitleMode(tab));
                 else previewDiv.textContent='';
             }
         });
@@ -4528,7 +4552,7 @@ function parseTaskLines(tab){
         const line=v.trim();
         const m=line.match(/^\[([A-Z]+-\d+)\]\s*(.*)/);
         if(m)return{key:m[1],name:m[2]||m[1],existing:true,oi};
-        const fullTitle=buildFullTitle(parentTitle,line);
+        const fullTitle=buildFullTitle(parentTitle,line,jcTitleMode(tab));
         return{key:null,name:fullTitle,existing:false,oi};
     });
 }
@@ -4747,7 +4771,7 @@ async function executeJiraCreate(){
           const 줄들=[...newTasks.map(t=>{const v=jcRowResolve('existing',jcRowSettings[`existing_${t.oi}`],공통);return `${childType} · ${t.name}${v.assignee.name?` — ${v.assignee.name}`:''}`;}),...existTasks.map(t=>`이동 · ${t.key}`)];
           if(!await confirmAsync(`${parentKey} 하위에 신규 ${newTasks.length}건 생성${existTasks.length?`, ${existTasks.length}건 이동`:''}${fixVer?` (수정버전: ${fixVer})`:''}\n\n${jcConfirmList(줄들)}\n\n계속하시겠습니까?`,'생성'))return; }
         // 프리셋 저장용 컨텍스트 캡처 — 줄 설정은 원래 자리(t.oi)로 읽는다 (빈 줄이 끼면 자리가 밀렸다)
-        captureJcCreationContext('existing',{issueType:childType,subtasks:newTasks.map(t=>t.name),rowSettings:newTasks.map(t=>jcRowSettings[`existing_${t.oi}`])});
+        captureJcCreationContext('existing',{issueType:childType,subtasks:newTasks.map(t=>String(jcTaskRows.existing[t.oi]||t.name).trim()),rowSettings:newTasks.map(t=>jcRowSettings[`existing_${t.oi}`])});
 
         ps.style.display='block';btn.disabled=true;btn.textContent='생성 중...';_cancelCreation=false;
         let created=0,moved=0,errors=[];const total=newTasks.length;const createdTickets=[];
