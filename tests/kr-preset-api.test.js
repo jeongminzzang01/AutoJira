@@ -159,3 +159,12 @@ test('preset API: 프리셋 없이 저장해도 전과 같다 (conflicts 는 빈
     const g = await call('GET', '/api/config');
     assert.deepEqual(g.json, { weeklyTemplateUpdatedAt: 't1' });
 });
+
+// (2026-12-12 QA 결함 2) 쓰다 끊겨 설정이 깨지지 않게 tmp 에 쓰고 rename 한다
+test('preset API: 정상 저장은 tmp → rename (임시 파일이 남지 않음), 파일이 없으면 빈 설정에서 시작', async () => {
+    fs.rmSync(CONFIG, { force: true });
+    const r = await call('POST', '/api/config', { proxyUrl: 'http://ok' });
+    assert.equal(r.status, 200);
+    assert.deepEqual(readConfig(), { proxyUrl: 'http://ok' });
+    assert.equal(fs.existsSync(CONFIG + '.tmp'), false);
+});

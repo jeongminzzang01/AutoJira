@@ -2462,7 +2462,8 @@ function highlightMsDiff(text,fromMs,toMs){
 
 function rewriteSummaryMs(summary,fromMs,toMs){
     if(!fromMs||!toMs)return summary;
-    const rx=new RegExp('\\['+fromMs+'\\]','gi');
+    /* (2026-12-12 QA: 태그는 글자 그대로 — 정규식 특수문자 이스케이프) */
+    const rx=new RegExp('\\['+String(fromMs).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\]','gi');
     return String(summary||'').replace(rx,`[${toMs}]`);
 }
 
@@ -5150,7 +5151,8 @@ async function syncPresetsToServer(){
            지운 표에 적힌 것만 뺀다 — 다른 사람이 만든 것을 내가 모른다고 날리면 안 된다. */
         /* 도메인·프로젝트 키는 보내지 않는다 — 이 브라우저의 값으로 팀 공용 설정을 덮어쓰면 안 된다.
            서버는 보내 온 키만 기존 설정 위에 합친다. */
-        const serverCfg={jiraPresets:presets,jiraPresetsDeleted:presetTombs};
+        // actorName — 누가 바꿨나(프리셋 updatedBy · 배포의 설정 저장 커밋 작성자, 2026-12-11). 서버는 설정에 남기지 않는다
+        const serverCfg={jiraPresets:presets,jiraPresetsDeleted:presetTombs,actorName:(rememberedMe()||{}).name||''};
         const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(serverCfg)});
         if(!r.ok)throw new Error('HTTP '+r.status);
     }catch(e){
@@ -6002,8 +6004,10 @@ function parseCsvText(text){
     if(first&&!/^\[/.test(first)&&!/^\d/.test(first))start=1;
     return lines.slice(start).map(l=>{
         // CSV 파싱: 쉼표 구분, 따옴표 처리
-        const match=l.match(/^"([^"]*)"/) || l.match(/^([^,]*)/);
-        return match?match[1].trim():'';
+        // (2026-12-12 QA: 따옴표 안 "" 를 따옴표 한 글자로)
+        const q=l.match(/^"((?:[^"]|"")*)"/);
+        const match=q||l.match(/^([^,]*)/);
+        return match?(q?match[1].replace(/""/g,'"'):match[1]).trim():'';
     }).filter(s=>s).join('\n');
 }
 function parseCsvItems(){
@@ -7100,7 +7104,7 @@ async function saveWeeklyTemplate(){
     }
     const at=new Date().toISOString();
     try{
-        const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({weeklyTemplate:clean,weeklyTemplateUpdatedAt:at})});
+        const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({weeklyTemplate:clean,weeklyTemplateUpdatedAt:at,actorName:(rememberedMe()||{}).name||''})});
         if(!r.ok)throw new Error('HTTP '+r.status);
     }catch(e){showToast('저장하지 못했습니다: '+e.message,'error',6000);return;}
     weeklyTemplateSaved=clean;weeklyTemplateUpdatedAt=at;
@@ -8391,7 +8395,8 @@ async function fetchExistingMaintEpics(){
     syncMaintBase();
     showToast('기존 에픽 검색 중...','info');
     try{
-        const jql=encodeURIComponent(`fixVersion="${ver}" AND issuetype=Epic ORDER BY summary ASC`);
+        /* (2026-12-12 QA: 버전 이름의 \ · " 이스케이프 — kr-input · kr-maint 와 같은 꼴) */
+        const jql=encodeURIComponent(`fixVersion="${ver.replace(/\\/g,'\\\\').replace(/"/g,'\\"')}" AND issuetype=Epic ORDER BY summary ASC`);
         const r=await jiraFetch(`/rest/api/3/search/jql?jql=${jql}&fields=summary,fixVersions&maxResults=50`);
         if(!r.ok){const t=await r.text();showToast('검색 실패: '+t,'error');return;}
         const data=await r.json();
@@ -8814,6 +8819,40 @@ const 셸자리 = {
 };
 
 const 셸안인가 = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+
+/* 입력칸 글자가 가끔 통째로 안 보이던 것 (2026-12-15 김정민님: 칠 때 종종 흰색으로 보인다).
+   셸이 넣는 unify.css 가 Noto Sans KR 을 display=block 으로 건다(메뉴 · 표가 맑은 고딕으로 먼저 나왔다 바뀌는 깜빡임을 막으려고).
+   그런데 구글 한글 글꼴은 120여 조각(unicode-range)으로 나뉘어, 처음 치는 글자의 조각을 받는 동안(최대 3초)
+   그 칸 글자 전체가 숨는다 — 맞춤법 밑줄만 보이고 글자는 비어 보였다.
+   입력칸만 같은 글꼴을 swap 으로 한 벌 더 건다: 받는 동안은 맑은 고딕으로 보이고, 받으면 Noto 로 바뀐다.
+   글꼴 파일 주소가 같아 새로 받는 것은 없다. 고른 글꼴이 Noto 일 때만(기본값). 못 받아도 맑은 고딕으로 보인다. */
+(function 입력칸글꼴(){
+    const 이름='Noto Sans KR 입력칸';
+    let 건것=false;
+    function 걸기(){
+        let 지금='';
+        try{ 지금=getComputedStyle(document.documentElement).getPropertyValue('--app-font')||''; }catch(e){}
+        const noto=/Noto Sans KR/.test(지금);
+        document.documentElement.classList.toggle('aj-edit-font',noto);
+        if(!noto||건것)return;
+        건것=true;
+        const st=document.createElement('style');
+        st.textContent='html.aj-edit-font input:not([type=checkbox]):not([type=radio]),html.aj-edit-font textarea{font-family:"'+이름+'","Segoe UI","Malgun Gothic",sans-serif!important}';
+        document.head.appendChild(st);
+        fetch('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap')
+            .then(r=>r.ok?r.text():'')
+            .then(css=>{
+                if(!/@font-face/.test(css))return;
+                const fs=document.createElement('style');
+                fs.textContent=css.replace(/font-family:\s*['"]Noto Sans KR['"]/g,"font-family:'"+이름+"'");
+                document.head.appendChild(fs);
+            })
+            .catch(()=>{});
+    }
+    걸기();
+    // 설정 화면에서 글꼴을 바꾸면 font.js 가 --app-font 를 바꾼다 — 따라간다
+    window.addEventListener('storage',e=>{if(e.key==='pm_font')setTimeout(걸기,0);});
+})();
 
 /* 셸이 가리키는 자리를 연다. 셸은 틀을 다시 읽지 않고 해시만 바꾸므로
    뜰 때 한 번과 해시가 바뀔 때마다 부른다. */

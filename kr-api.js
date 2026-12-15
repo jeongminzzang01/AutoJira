@@ -26,7 +26,7 @@
 
 const fs = require('fs');
 const path = require('path');
-// 이 PC(d:AUTOJIRA) 사본: 팀 저장소의 shared/ 가 두 칸 위에 없으므로 같이 받아 둔 ./shared 를 쓴다
+// 이 PC(d:\AUTOJIRA) 사본: 팀 저장소의 shared/ 가 두 칸 위에 없으므로 같이 받아 둔 ./shared 를 쓴다
 const serviceTrust = (() => { try { return require('../../shared/service-trust'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; return require('./shared/service-trust'); } })();
 const JF = require('./lib/jira-fetch.js');
 const R = require('./lib/kr-run.js');

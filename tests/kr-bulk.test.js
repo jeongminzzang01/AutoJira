@@ -174,3 +174,14 @@ test('bulk-edit: normalizeMsTag · rewriteSummaryMs 는 화면 원본과 같다'
     assert.deepEqual(B.parseKeys('pm-1 PM-2, PM-2 x-1'), ['PM-2']);   // 화면처럼 대문자 키만
     assert.deepEqual(B.parseKeys(['pm-1', 'PM-2', 'PM-2', '']), ['PM-1', 'PM-2']);
 });
+
+// (2026-12-12 QA 결함 7) 제목 태그 from 은 글자 그대로 — 정규식 특수문자 이스케이프 (화면 짝도 같은 결과)
+test('rewriteSummaryMs: from 의 정규식 글자는 글자 그대로 (M4. 가 [M43] 을 안 바꿈 · M( 가 던지지 않음 · 대소문자 무시는 유지)', () => {
+    assert.equal(B.rewriteSummaryMs('[M43] 제목', 'M4.', 'M9'), '[M43] 제목');
+    assert.doesNotThrow(() => B.rewriteSummaryMs('[M43] 제목', 'M(', 'M9'));
+    assert.equal(B.rewriteSummaryMs('[M4.] 제목', 'M4.', 'M9'), '[M9] 제목');
+    assert.equal(B.rewriteSummaryMs('[m43] 제목', 'M43', 'M9'), '[M9] 제목');
+    const h = loadIndex({});
+    assert.equal(h.ctx.rewriteSummaryMs('[M43] 제목', 'M4.', 'M9'), '[M43] 제목');
+    assert.doesNotThrow(() => h.ctx.rewriteSummaryMs('[M43] 제목', 'M(', 'M9'));
+});

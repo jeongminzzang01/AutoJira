@@ -155,7 +155,13 @@ app.post('/api/config', (req, res) => {
            사라진다. 프리셋만 저장했을 뿐인데 proxyUrl 이 날아갔다
            (2026-10-19). 있던 것 위에 덮어쓴다. */
         const merged = { ...existing, ...body };
-        fs.writeFileSync(CONFIG_PATH, JSON.stringify(merged, null, 2), 'utf8');
+        // (2026-12-12 QA: 쓰다 끊기면 설정이 깨지므로 tmp 에 쓰고 rename)
+        fs.writeFileSync(CONFIG_PATH + '.tmp', JSON.stringify(merged, null, 2), 'utf8');
+        fs.renameSync(CONFIG_PATH + '.tmp', CONFIG_PATH);
+        // 누가 바꿨나 — 배포가 '화면에서 바꾼 값 저장' 커밋의 작성자로 쓴다 (2026-12-11, shared/change-journal.js · 시험용 임시 설정은 저장소 밖이라 안 적힘)
+        const what = Object.keys(body).filter(k => !/Deleted$|UpdatedAt$/.test(k)).join(' · ').slice(0, 60);
+        // 이 PC(d:\AUTOJIRA) 사본: 팀 저장소의 shared/ 가 없으면 '누가 바꿨나' 기록은 건너뛴다 (배포 커밋용이라 여기선 쓸 데가 없다)
+        try { require('../../shared/change-journal').note(CONFIG_PATH, { name: actor, via: '화면', note: what }); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
         // conflicts 칸은 더하기만 — 옛 화면은 ok 만 본다
         res.json({ ok: true, conflicts });
     } catch (err) {

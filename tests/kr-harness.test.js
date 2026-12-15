@@ -76,3 +76,11 @@ test('harness: let 전역을 읽고 쓴다 (set/get)', () => {
     h.run('_cancelCreation=true');
     assert.equal(h.get('_cancelCreation'), true);
 });
+
+// (2026-12-12 QA 결함 8) CSV 따옴표 안 "" 는 따옴표 한 글자, 헤더 판단 · 일반 줄은 그대로
+test('parseCsvText: 따옴표 안 "" 를 따옴표 한 글자로 읽는다', () => {
+    const h = loadIndex({});
+    assert.equal(h.ctx.parseCsvText('요약,설명\n"a ""b"" c",x'), 'a "b" c');
+    assert.equal(h.ctx.parseCsvText('요약,설명\n[M43] 가,x\n[M43] 나,y'), '[M43] 가\n[M43] 나');
+    assert.equal(h.ctx.parseCsvText('요약,설명\n"[M43] 가, 나",x'), '[M43] 가, 나');
+});

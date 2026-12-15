@@ -207,3 +207,17 @@ test('maint 기본 고정 항목: lib DEFAULT_WEEKLY_TEMPLATE 이 지금 화면�
     M.weeklyTemplateOf({})[0].category = '바꿈';
     assert.equal(M.DEFAULT_WEEKLY_TEMPLATE[0].category, '상품');
 });
+
+// (2026-12-12 QA 결함 6) 기존 에픽 검색 JQL 이 버전 이름의 따옴표 · 역슬래시를 이스케이프 (화면 짝 fetchExistingMaintEpics 도 같은 꼴)
+test('maint 기존 에픽 불러오기: 버전 이름의 " · \ 를 이스케이프해 검색한다', async () => {
+    const jqls = [];
+    const fetch = async p => {
+        const m = p.match(/jql=([^&]+)/);
+        if (m) jqls.push(decodeURIComponent(m[1]));
+        return { ok: true, status: 200, text: async () => JSON.stringify(p.includes('/versions') ? [] : { issues: [], isLast: true }) };
+    };
+    await M.preview({ version: 'M50_"x"\\y', date: '2026-12-10', loadExistingEpics: true, epics: [], weekly: [] }, { fetch }).catch(e => console.log('[test] maint 미리보기 오류(검색 JQL 만 본다):', e.message));
+    const epic = jqls.find(q => /issuetype=Epic/.test(q));
+    assert.ok(epic, 'Epic 검색을 못 봄: ' + JSON.stringify(jqls));
+    assert.ok(epic.includes('M50_\\"x\\"\\\\y'), epic);
+});

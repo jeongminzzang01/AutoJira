@@ -338,3 +338,32 @@ test('kr-input 프리셋 합치기: 서버 것 위에 보낸 칸만 덮고(배�
     assert.equal(cur.labels[0], '아트');                            // 받은 것은 안 바꾼다
     assert.deepEqual(KI.mergePreset(null, { issueType: 'Task' }, '새 프리셋'), { issueType: 'Task', name: '새 프리셋' });
 });
+
+// (2026-12-12 QA 결함 4 · 6 · 5) 없는 날짜 · 버전 이름 이스케이프 · 복제 하위의 짝
+test('kr-input: 없는 날짜 2026-02-31 은 InputError, 정상 날짜는 통과', () => {
+    assert.throws(() => KI.validate('maint', { projectKey: 'PM', date: '2026-02-31', version: 'M1_x' }), KI.InputError);
+    assert.throws(() => KI.validate('maint', { projectKey: 'PM', date: '2026-13-01', version: 'M1_x' }), KI.InputError);
+    KI.validate('maint', { projectKey: 'PM', date: '2026-02-26', version: 'M1_x' });
+    KI.validate('maint', { projectKey: 'PM', date: '2028-02-29', version: 'M1_x' });   // 윤일
+});
+test('kr-input: 기존 에픽 검색 JQL 이 버전 이름의 따옴표 · 역슬래시를 이스케이프한다', async () => {
+    const jqls = [];
+    const fetch = async p => {
+        const m = p.match(/jql=([^&]+)/);
+        if (m) jqls.push(decodeURIComponent(m[1]));
+        return { ok: true, status: 200, text: async () => JSON.stringify(p.includes('/versions') ? [] : { issues: [], isLast: true }) };
+    };
+    await KI.resolve('maint', { date: '2026-12-10', version: 'M50_"x"\\y' }, { fetch, config: {} });
+    const epic = jqls.find(q => /issuetype=Epic/.test(q));
+    assert.ok(epic, 'Epic 검색을 못 봄: ' + JSON.stringify(jqls));
+    assert.ok(epic.includes('M50_\\"x\\"\\\\y'), '이스케이프 없음: ' + epic);
+});
+test('kr-input clone: 잇는 키가 없는 하위 줄은 모든 상위 밑에 복제되지 않는다', async () => {
+    const { input } = await KI.resolve('bulk-create', { mode: 'clone', newVersion: 'M50_x', rows: [
+        { isParent: true, type: 'Epic', summary: 'P1' },
+        { isParent: true, type: 'Epic', summary: 'P2' },
+        { isParent: false, type: 'Sub-task', summary: 'child' },
+    ] }, { config: {} });
+    const plan = await C.preview(input, { fetch: async () => { throw new Error('clone 미리보기는 지라를 부르지 않는다'); } });
+    assert.equal(plan.items.filter(i => i.summary === 'child' && !i.note).length, 0);
+});

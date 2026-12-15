@@ -16,7 +16,7 @@ fs.rmSync(TMP, { recursive: true, force: true });
 fs.mkdirSync(TMP, { recursive: true });
 process.env.PM_INTERNAL_SECRET_PATH = path.join(TMP, 'internal-secret.json');
 
-const serviceTrust = (() => { try { return require('../../../shared/service-trust'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; return require('../shared/service-trust'); } })(); // d:AUTOJIRA 사본
+const serviceTrust = (() => { try { return require('../../../shared/service-trust'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; return require('../shared/service-trust'); } })(); // d:\AUTOJIRA 사본
 const KA = require('../kr-api.js');
 const { fakeJira } = require('./fixtures/kr-jira.js');
 const { makeResponse } = require('./harness/load-index.js');
