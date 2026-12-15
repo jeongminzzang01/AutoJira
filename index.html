@@ -454,6 +454,13 @@ input.reporter-finding::placeholder{color:#6366f1;opacity:1;animation:reporterFi
 .sm-lock-note{font-size:12px;color:var(--text2);background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;margin-bottom:8px}
 .jc-preset-manage{font-size:11px;font-weight:500;color:var(--primary);margin-left:6px;text-decoration:none}
 .jc-preset-manage:hover{text-decoration:underline}
+.jtb-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:8px}
+.jtb-row label{font-size:12px;font-weight:600;color:var(--text2);flex-shrink:0}
+.jtb-row input{flex:1 1 260px;min-width:180px;font-size:13px;padding:5px 9px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text)}
+.jtb-chips{display:flex;gap:4px;flex-wrap:wrap}
+.jtb-chip{font-size:11px;padding:3px 9px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text2);cursor:pointer}
+.jtb-chip:hover{border-color:var(--primary);color:var(--primary)}
+.jtb-chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
 .ac-box{position:fixed;background:var(--bg2);border:1px solid var(--border);border-radius:6px;max-height:180px;overflow-y:auto;z-index:1100;box-shadow:0 8px 24px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.08);min-width:200px}
 .ac-item{padding:8px 12px;font-size:13px;color:var(--text);cursor:pointer;border-bottom:1px solid var(--border)}
 .ac-item:hover{background:var(--tag-bg)}
@@ -994,6 +1001,12 @@ input[placeholder*="검색"]:not([type="date"]):not([type="number"]),
             </div>
             <div class="form-card">
                 <div class="form-card-title" style="display:flex;justify-content:space-between;align-items:center"><span>추가할 하위 태스크</span><span style="display:flex;align-items:center;gap:6px"><label for="jcExistingTitleMode" style="font-size:11px;font-weight:500;color:var(--text3)">제목</label><select id="jcExistingTitleMode" onchange="jcTitleModeChange(this.value)" title="하위 티켓 제목을 짓는 법 — 각 줄 아래 회색 글씨가 실제로 만들어질 제목입니다" style="font-size:11px;padding:2px 6px;height:24px"><option value="follow">상위 제목 - 하위</option><option value="milestone">[M##] 하위</option></select><button class="btn btn-sm btn-secondary" style="padding:3px 10px;font-size:11px" onclick="addJcTaskRow('existing')">+ 추가</button></span></div>
+                <div id="jcTitleBaseRow" class="jtb-row" style="display:none">
+                    <label for="jcTitleBase">앞 제목</label>
+                    <input type="text" id="jcTitleBase" oninput="jcTitleBaseChips();renderJcTaskRows('existing')" title="하위 제목 앞에 붙는 글 — '{앞 제목} - {하위}' 로 만들어집니다. 상위 제목에서 '제작' · '(…등)' 같은 꼬리를 떼어 채웠고, 고칠 수 있습니다">
+                    <span id="jcTitleBaseChips" class="jtb-chips"></span>
+                    <button type="button" class="jtb-chip" onclick="jcTitleBaseOriginal()" title="상위 티켓 제목을 그대로 붙입니다">상위 제목 그대로</button>
+                </div>
                 <div class="task-row-list" id="jcExistingTaskList"></div>
             </div>
             <div class="form-card">
@@ -3526,6 +3539,7 @@ async function openJiraCreate(){
         // 담당자 칸은 글만 지우면 전에 고른 사람의 id 가 dataset 에 남아 그대로 배정된다
         const na1=document.getElementById('jcNewAssignee');if(na1)delete na1.dataset.accountId;
         const i1=document.getElementById('jcExistingInfo');if(i1)i1.style.display='none';
+        jcTitleBaseReset();
         jcTaskRows.existing=[];renderJcTaskRows('existing');jcTaskRows.new=[];renderJcTaskRows('new');
         const pr1=document.getElementById('jcPreviewSection');if(pr1)pr1.style.display='none';
         const pr2=document.getElementById('jcProgressSection');if(pr2)pr2.style.display='none';
@@ -3720,6 +3734,7 @@ async function loadJcExistingChildren(parentKey){
             document.getElementById('jcExistingTypeBadge').className=`issue-type-badge issue-type-${typeName.toLowerCase().replace(/[^a-z]/g,'')}`;
             document.getElementById('jcExistingTitle').textContent=pd.fields.summary;
             document.getElementById('jcExistingKeyLabel').textContent=parentKey;
+            jcTitleBaseReset();
         }
         // Fetch children
         const r=await jiraFetch(`/rest/api/3/search/jql?jql=${encodeURIComponent(`parent=${parentKey} ORDER BY created ASC`)}&maxResults=50&fields=summary,status,issuetype`);
@@ -3980,6 +3995,8 @@ function updateJcTaskRow(tab,idx,val){
 }
 function getParentTitle(tab){
     if(tab==='existing'){
+        // '상위 제목 - 하위' 로 지을 때는 다듬은 앞 제목(칸에서 고칠 수 있다)을 쓴다
+        if(jcTitleMode('existing')==='follow'){const b=document.getElementById('jcTitleBase')?.value?.trim();if(b)return b;}
         return document.getElementById('jcExistingTitle')?.textContent||'';
     }else{
         return document.getElementById('jcNewSummary')?.value?.trim()||'';
@@ -4000,7 +4017,51 @@ function jcTitleModeInit(){
 }
 function jcTitleModeChange(v){
     try{localStorage.setItem(JC_TITLE_MODE_KEY,v);}catch(e){}
+    jcTitleBaseReset();
     renderJcTaskRows('existing');
+}
+/* 상위 제목 → 하위 앞에 붙일 제목 (2026-12-15 김정민님).
+   상위는 보통 '… 제작' · '… 관련 리소스 제작 (NPC, 몬스터 등)' 처럼 묶음 이름이라 그대로 붙이면 길고 어색하다.
+   끝의 '(A, B 등)' 목록 → 떼고 A · B 를 고르기 단추로, 끝의 '관련 · 리소스 · 제작 · 작업' → 뗀다.
+   예) '[M41] 2026 신규 의상 - 여름 수영복(이벤트 무기외형 포함) 제작' → '[M41] 2026 신규 의상 - 여름 수영복(이벤트 무기외형 포함)'
+       '[M44] 신규 격전지 관련 리소스 제작 (NPC, 몬스터 등)' → '[M44] 신규 격전지' + [몬스터] 누르면 '[M44] 신규 격전지 몬스터'
+   다듬은 결과는 칸에 넣어 두고 사람이 고칠 수 있다 — 자동으로 다 맞히려 하지 않는다 */
+function jcTitleBaseFrom(title){
+    let t=String(title||'').trim();const picks=[];
+    const 목록=t.match(/\s*\(([^()]*)\)\s*$/);
+    if(목록&&/,|등\s*$/.test(목록[1])){
+        목록[1].replace(/\s*등\s*$/,'').split(/\s*[,·]\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!picks.includes(x))picks.push(x);});
+        t=t.slice(0,목록.index).trim();
+    }
+    for(let i=0;i<3;i++){const n=t.replace(/\s*(관련|리소스|제작|작업)\s*$/,'').trim();if(n===t||!n)break;t=n;}
+    return{base:t,picks};
+}
+let _jcTitleBaseAuto={base:'',picks:[]};
+function jcTitleBaseReset(){
+    const row=document.getElementById('jcTitleBaseRow');if(!row)return;
+    const title=(document.getElementById('jcExistingTitle')?.textContent||'').trim();
+    const info=document.getElementById('jcExistingInfo');
+    const on=jcTitleMode('existing')==='follow'&&!!title&&!!info&&info.style.display!=='none';
+    row.style.display=on?'':'none';
+    if(!on)return;
+    _jcTitleBaseAuto=jcTitleBaseFrom(title);
+    document.getElementById('jcTitleBase').value=_jcTitleBaseAuto.base;
+    jcTitleBaseChips();
+}
+function jcTitleBaseChips(){
+    const box=document.getElementById('jcTitleBaseChips');if(!box)return;
+    const cur=document.getElementById('jcTitleBase').value.trim();
+    box.innerHTML=_jcTitleBaseAuto.picks.map((p,i)=>{const v=_jcTitleBaseAuto.base+' '+p;return `<button type="button" class="jtb-chip${cur===v?' on':''}" onclick="jcTitleBasePick(${i})" title="앞 제목을 '${esc(v)}' 로">+ ${esc(p)}</button>`;}).join('');
+}
+function jcTitleBasePick(i){
+    const p=_jcTitleBaseAuto.picks[i];if(p===undefined)return;
+    const inp=document.getElementById('jcTitleBase');const v=_jcTitleBaseAuto.base+' '+p;
+    inp.value=inp.value.trim()===v?_jcTitleBaseAuto.base:v;   // 한 번 더 누르면 뺀다
+    jcTitleBaseChips();renderJcTaskRows('existing');
+}
+function jcTitleBaseOriginal(){
+    document.getElementById('jcTitleBase').value=(document.getElementById('jcExistingTitle')?.textContent||'').trim();
+    jcTitleBaseChips();renderJcTaskRows('existing');
 }
 function buildFullTitle(parentTitle,childInput,mode){
     if(!childInput)return parentTitle;
@@ -4451,7 +4512,7 @@ function 상위칸배선(){
         });
         /* 신규 탭처럼 키·번호를 손으로 적어도 알아듣는다. 글을 고치면 앞서 고른 키는 무효 —
            안 그러면 칸에는 다른 글이 있는데 숨은 키(전에 고른 상위) 밑으로 만들러 간다. */
-        const 기존상위풀기=()=>{existKeyInp.value='';const inf=document.getElementById('jcExistingInfo');if(inf)inf.style.display='none';};
+        const 기존상위풀기=()=>{existKeyInp.value='';const inf=document.getElementById('jcExistingInfo');if(inf)inf.style.display='none';jcTitleBaseReset();};
         existSearchInp.addEventListener('input',()=>{if(existKeyInp.value&&jcTypedKey(existSearchInp.value)!==existKeyInp.value)기존상위풀기();});
         existSearchInp.addEventListener('blur',async()=>{
             const 키=jcTypedKey(existSearchInp.value);
