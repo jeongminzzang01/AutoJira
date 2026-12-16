@@ -2988,11 +2988,25 @@ function toggleJiraSettings(){
 /* 티켓 일괄 생성 안에서 프리셋 관리로 갔다가 돌아오기 (2026-12-10 — 왼쪽 '프리셋 관리' 메뉴를 줄이려고).
    openJiraCreate 는 모든 칸을 비우므로 돌아올 때는 부르지 않고 화면만 다시 띄운다. 칸(DOM)은 옮겨질 뿐 값이 남는다 */
 let _presetFromCreate=false;
-function jcOpenPresetManage(){_presetFromCreate=true;openPresetPanel();}
+let _presetPickedNames=null;
+function jcOpenPresetManage(){
+    const nameOf=id=>{const v=document.getElementById(id)?.value;return v!==''&&v!=null?presets[+v]?.name||'':'';};
+    _presetPickedNames={jcExistingPreset:nameOf('jcExistingPreset'),jcNewPreset:nameOf('jcNewPreset'),set:jcSetModeOn()?presets[_jcSetPresetIdx]?.name||'':''};
+    _presetFromCreate=true;openPresetPanel();
+}
 function jcBackFromPresetManage(){
     _presetFromCreate=false;
     showModalAsSidePanel('modalJiraCreate');
     try{populatePresetDropdowns();}catch(e){}
+    const 찾기=n=>n?presets.findIndex(p=>p.name===n):-1;
+    const 전=_presetPickedNames;_presetPickedNames=null;
+    if(!전)return;
+    ['jcExistingPreset','jcNewPreset'].forEach(id=>{const sel=document.getElementById(id);if(!sel)return;const i=찾기(전[id]);sel.value=i>=0?String(i):'';});
+    if(전.set){
+        const i=찾기(전.set);
+        if(i>=0&&presets[i].kind==='set'){_jcSetPresetIdx=i;applyJcSetModeUI();try{renderSetRows();}catch(e){}}
+        else{exitJcSetMode();showToast(`세트 프리셋 '${전.set}' 이 지워졌거나 세트가 아니게 바뀌어 세트 화면을 닫았습니다.`,'info');}
+    }
 }
 function openPresetPanel(){
     { const b=document.getElementById('presetBackToCreate');if(b)b.style.display=_presetFromCreate?'':'none'; }
@@ -3719,14 +3733,24 @@ function onJcNewTypeChange(){
     updateJcParentVisibility();
 }
 
+/* (2026-12-16) 전에는 상위를 바꿨는데 새 상위를 못 읽으면 앞 상위의 제목이 남아, 하위 제목에 엉뚱한 상위 제목이 붙었다.
+   상위를 빠르게 바꾸면 늦게 온 앞 응답이 덮기도 했다 — 차례 번호로 마지막 것만 쓴다 */
+let _jcParentLoadSeq=0;
 async function loadJcExistingChildren(parentKey){
+    const 차례=++_jcParentLoadSeq;
     const info=document.getElementById('jcExistingInfo');
     const list=document.getElementById('jcExistingChildrenList');
     info.style.display='';
     list.innerHTML='<span style="color:var(--text3)">로딩 중...</span>';
+    document.getElementById('jcExistingTitle').textContent='';
+    document.getElementById('jcExistingTypeBadge').textContent='';
+    document.getElementById('jcExistingKeyLabel').textContent=parentKey;
+    jcTitleBaseReset();renderJcTaskRows('existing');
     try{
         // Fetch parent info
         const pr=await jiraFetch(`/rest/api/3/issue/${parentKey}?fields=summary,issuetype`);
+        if(차례!==_jcParentLoadSeq)return;
+        if(!pr.ok)showToast(`상위 티켓 ${parentKey} 를 읽지 못했습니다 (${pr.status}) — 하위 제목에 상위 제목이 붙지 않습니다.`,'error');
         if(pr.ok){
             const pd=await pr.json();
             const typeName=pd.fields.issuetype?.name||'';
@@ -3735,9 +3759,11 @@ async function loadJcExistingChildren(parentKey){
             document.getElementById('jcExistingTitle').textContent=pd.fields.summary;
             document.getElementById('jcExistingKeyLabel').textContent=parentKey;
             jcTitleBaseReset();
+            renderJcTaskRows('existing');   // 줄 아래 회색 글씨(만들어질 제목)를 새 상위 제목으로
         }
         // Fetch children
         const r=await jiraFetch(`/rest/api/3/search/jql?jql=${encodeURIComponent(`parent=${parentKey} ORDER BY created ASC`)}&maxResults=50&fields=summary,status,issuetype`);
+        if(차례!==_jcParentLoadSeq)return;
         if(!r.ok){list.innerHTML='<span style="color:var(--error)">로드 실패</span>';return;}
         const d=await r.json();
         if(!d.issues||!d.issues.length){list.innerHTML='<span style="color:var(--text3)">하위 태스크 없음</span>';return;}
@@ -4043,7 +4069,7 @@ function jcTitleBaseReset(){
     const info=document.getElementById('jcExistingInfo');
     const on=jcTitleMode('existing')==='follow'&&!!title&&!!info&&info.style.display!=='none';
     row.style.display=on?'':'none';
-    if(!on)return;
+    if(!on){const b=document.getElementById('jcTitleBase');if(b)b.value='';_jcTitleBaseAuto={base:'',picks:[]};return;}   // 남은 앞 제목이 다른 상위 하위에 붙지 않게
     _jcTitleBaseAuto=jcTitleBaseFrom(title);
     document.getElementById('jcTitleBase').value=_jcTitleBaseAuto.base;
     jcTitleBaseChips();
@@ -4071,7 +4097,8 @@ function buildFullTitle(parentTitle,childInput,mode){
         const p=String(parentTitle||'').trim();
         if(!p)return childInput;
         if(childInput.startsWith(p))return childInput;   // 상위 제목까지 붙여 적었으면 두 번 붙이지 않는다
-        return `${p} - ${childInput}`;
+        const 하위=/^\[M\d+\]/.test(p)?childInput.replace(/^\[M\d+\]\s*/,''):childInput;   // [M47] 은 앞 제목에 이미 있다
+        return `${p} - ${하위||childInput}`;
     }
     // 상위 제목에서 마일스톤 태그만 추출: [M39] 시즌패스
     const msMatch=parentTitle.match(/^\[M\d+\]/);
@@ -8240,6 +8267,7 @@ function restoreJcDraft(s){
         renderJcTags('jcExistingGroupTags',jcGroupWatchers,null,'removeJcGroupWatcher');
         renderJcTags('jcExistingCompTags',jcComps,null,'removeJcExistingComp');
         renderJcTags('jcExistingLabelTags',jcLabels,null,'removeJcExistingLabel');
+        if(e.key)loadJcExistingChildren(e.key);   // 상위 제목 · 유형을 다시 읽는다 (2026-12-16)
     }
     if(s.new){
         const n=s.new;
@@ -8947,6 +8975,7 @@ function 셸자리열기(){
     // 모르는 자리로 와도 빈 화면보다는 낫다 — 티켓 일괄 생성으로 보낸다
     const 이름 = 셸자리[자리] || 셸자리[''];
     if (!이름 || typeof window[이름] !== 'function') return;
+    _presetFromCreate = false;   // 메뉴로 온 것 — 프리셋 관리의 [← 티켓 일괄 생성으로] 를 띄우지 않는다
     try { window[이름](); } catch (e) { console.warn('[셸] ' + 이름 + ': ' + e.message); }
 }
 window.addEventListener('hashchange', 셸자리열기);
@@ -8973,7 +9002,7 @@ function initSidebarMenu(){
     ];
     menu.innerHTML=items.map(item=>{
         if(!item.label)return '<div class="sidebar-divider"></div>';
-        return `<button class="sidebar-menu-btn" onclick="${item.fn}();activateSidebarBtn(this)" title="${item.label}">${item.icon?`<span class="sidebar-icon">${item.icon}</span>`:''}${item.label}</button>`;
+        return `<button class="sidebar-menu-btn" onclick="_presetFromCreate=false;${item.fn}();activateSidebarBtn(this)" title="${item.label}">${item.icon?`<span class="sidebar-icon">${item.icon}</span>`:''}${item.label}</button>`;
     }).join('');
 }
 
